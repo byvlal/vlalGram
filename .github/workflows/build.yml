@@ -42,7 +42,9 @@ jobs:
           echo "sdkmanager: $SDKMGR"
           echo "ANDROID_HOME=$ANDROID_HOME ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
           yes | "$SDKMGR" --licenses > /dev/null || true
-          "$SDKMGR" --install "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0" "platform-tools"
+          "$SDKMGR" --install "platforms;android-37.0" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.1.2" "platform-tools"
+          ls "$SDK/platforms" | head -20
+          if [ ! -e "$SDK/platforms/android-37" ] && [ -d "$SDK/platforms/android-37.0" ]; then ln -s android-37.0 "$SDK/platforms/android-37"; fi
 
       - name: Inject API credentials and signing key
         env:

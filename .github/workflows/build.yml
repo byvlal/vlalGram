@@ -1,0 +1,105 @@
+name: Build vlalGram
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vlalgram-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager --install "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;4.0.0" "platform-tools"
+
+      - name: Inject API credentials and signing key
+        env:
+          APP_ID: ${{ secrets.TG_API_ID }}
+          APP_HASH: ${{ secrets.TG_API_HASH }}
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          test -n "$APP_ID" && test -n "$APP_HASH" && test -n "$KEYSTORE_B64"
+          printf 'APP_ID = %s\nAPP_HASH = "%s"\nMAPS_V2_API = \nSIGNING_KEY_PASSWORD = %s\nSIGNING_KEY_ALIAS = %s\nSIGNING_KEY_STORE_PASSWORD = %s\n' \
+            "$APP_ID" "$APP_HASH" "$KEY_PASSWORD" "$KEY_ALIAS" "$KEYSTORE_PASSWORD" > API_KEYS
+          mkdir -p TMessagesProj/config
+          printf '%s' "$KEYSTORE_B64" | base64 -d > TMessagesProj/config/exteraGram.jks
+          chmod +x gradlew
+          echo "Secrets injected (values hidden)."
+
+      - name: Build full AFAT release
+        run: ./gradlew --no-daemon :TMessagesProj:assembleFullAfatRelease
+
+      - name: Verify embedded API key
+        env:
+          APP_ID: ${{ secrets.TG_API_ID }}
+          APP_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          set -euo pipefail
+          BC=$(find TMessagesProj/build/generated/source/buildConfig -name BuildConfig.java -path '*full*afat*release*' | head -1 || true)
+          test -n "$BC"
+          grep -qF "public static final int APP_ID = ${APP_ID};" "$BC" || { echo "FAIL: APP_ID mismatch in BuildConfig"; exit 1; }
+          grep -qF "public static final String APP_HASH = \"${APP_HASH}\";" "$BC" || { echo "FAIL: APP_HASH mismatch in BuildConfig"; exit 1; }
+          echo "BuildConfig: APP_ID OK (= ${APP_ID}), APP_HASH OK (matches secret, not printed)"
+          APK=$(find TMessagesProj/build/outputs/apk/full/afat/release -name '*.apk' | head -1)
+          test -n "$APK"
+          found=0
+          for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
+            if unzip -p "$APK" "$dex" | grep -aqF "$APP_HASH"; then
+              found=1
+              echo "APK DEX: API_HASH found in $dex"
+            fi
+          done
+          test "$found" = "1" || { echo "FAIL: API_HASH not found in APK DEX"; exit 1; }
+          echo "=== PROOF ==="
+          echo "APK: $APK"
+          ls -lh "$APK"
+          echo "SHA256: $(sha256sum "$APK" | cut -d' ' -f1)"
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner | sort | tail -1)
+          "$APKSIGNER" verify --print-certs "$APK" | head -8
+          echo "Verification PASSED: APK contains the secret API key (value not printed)."
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: vlalGram-full-afat-release-${{ github.run_number }}
+          path: TMessagesProj/build/outputs/apk/full/afat/release/*.apk
+          if-no-files-found: error
+
+      - name: Clean up secrets
+        if: always()
+        run: rm -f API_KEYS TMessagesProj/config/exteraGram.jks

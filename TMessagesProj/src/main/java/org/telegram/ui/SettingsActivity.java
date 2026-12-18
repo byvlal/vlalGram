@@ -68,6 +68,7 @@ import com.exteragram.messenger.GlassOutlineStyle;
 import com.exteragram.messenger.config.BottomNavigationBar;
 import com.exteragram.messenger.debug.DebugActivity;
 import com.exteragram.messenger.preferences.MainPreferencesActivity;
+import com.exteragram.messenger.vlalgram.VlalPreferencesActivity;
 import com.exteragram.messenger.utils.AppUtils;
 import com.exteragram.messenger.utils.ui.tabs.HideOnScrollTracker;
 import com.exteragram.messenger.utils.ui.tabs.MainTabsUiHelper;
@@ -853,6 +854,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         items.add(SettingCell.Factory.of(-1, 0xFFE83030, 0xFFE83030, Theme.isCurrentThemeMonet() ? R.drawable.ic_foreground_solid : R.drawable.ic_foreground, getString(R.string.Preferences)));
+        items.add(SettingCell.Factory.of(-2, 0, 0, R.drawable.ic_vlal_foreground, getString(R.string.VlalPreferencesTitle)));
 
         items.add(UItem.asShadow(null));
 
@@ -993,6 +995,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         switch (item.id) {
             case -1:
                 presentSettingFragment(new MainPreferencesActivity());
+                break;
+            case -2:
+                presentSettingFragment(new VlalPreferencesActivity());
                 break;
             case 1:
                 presentSettingFragment(new UserInfoActivity());
@@ -1544,7 +1549,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                     item.subtext,
                     item.textValue
                 );
-                cell.getIconView().setScaleType(item.id == -1 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
+                cell.getIconView().setScaleType(item.id == -1 || item.id == -2 ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.CENTER);
             }
 
             public static UItem of(int id, int iconColorTop, int iconColorBottom, int icon, CharSequence title) {

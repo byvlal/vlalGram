@@ -99,7 +99,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         val community = findCommunity()
         val linkedPeers = community?.let { messagesController.getChatFull(it.id)?.linked_peers }
         val chat = community ?: findChannel()
-        val title = chat?.title ?: getString(R.string.exteraAppName)
+        val title = chat?.title ?: getString(R.string.exteraGramName)
         val subtitle = if (linkedPeers.isNullOrEmpty()) "@$CHANNEL_USERNAME · @$FORUM_USERNAME" else formatPluralString("CommunityWithChats", linkedPeers.size)
         items.add(
             CommunityCardCell.Factory.of(PreferenceItem.COMMUNITY.id, chat, title, subtitle)

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+
+ This is the source code of exteraGram for Android.
+
+ We do not and cannot prevent the use of our code,
+ but be respectful and credit the original author.
+
+ Copyright @exteraGram, 2022-2026
+
+-->
+
+<resources>
+    <string name="VlalPreferencesTitle">Настройки влалGram</string>
+    <string name="VlalPreferencesSignature">Подпись сообщений</string>
+    <string name="VlalPreferencesInfo">влалGram добавляет вашу личную подпись к каждому исходящему сообщению.</string>
+
+    <string name="SignatureTitle">Подпись</string>
+    <string name="SignatureEnable">Включить подпись</string>
+    <string name="SignatureText">Текст подписи</string>
+    <string name="SignatureTextHint">Введите текст подписи</string>
+    <string name="SignaturePosition">Расположение</string>
+    <string name="SignaturePositionTop">Сверху</string>
+    <string name="SignaturePositionBottom">Снизу</string>
+    <string name="SignatureQuote">Цитата</string>
+    <string name="SignatureQuoteInfo">Показывать подпись в виде цитаты.</string>
+    <string name="SignatureReset">Сбросить подпись</string>
+    <string name="SignatureDefaultText">Отправлено с влалGram</string>
+    <string name="SignaturePreviewMessage">Привет! Так выглядит твоё сообщение.</string>
+    <string name="SignatureInfo">Подпись добавляется ко всем исходящим сообщениям: текст, фото, видео, документы и альбомы. Она не добавляется к пересылкам, изменениям, сервисным командам, дайсу, стикерам, голосовым и кружкам без подписи к медиа.</string>
+    <string name="SignatureOn">Вкл</string>
+    <string name="SignatureOff">Выкл</string>
+</resources>

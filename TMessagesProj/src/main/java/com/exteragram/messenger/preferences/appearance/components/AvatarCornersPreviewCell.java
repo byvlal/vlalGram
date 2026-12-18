@@ -80,7 +80,7 @@ public class AvatarCornersPreviewCell extends FrameLayout implements CustomPrefe
     private Paint brightMockPaint;
 
     private static final long EXTERAGRAM_ID = 1571726392;
-    private static final String EXTERAGRAM_USERNAME = "exteraGram";
+    private static final String EXTERAGRAM_USERNAME = "vlalGram";
 
     public AvatarCornersPreviewCell(Context context, BaseFragment fragment, Theme.ResourcesProvider resourcesProvider, int mode) {
         super(context);

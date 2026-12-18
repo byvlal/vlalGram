@@ -1030,23 +1030,12 @@ public class AndroidUtilities {
     }
 
     public static File getLogsDir() {
-        try {
-            if (Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-                File path = ApplicationLoader.applicationContext.getExternalFilesDir(null);
-                File dir = new File(path.getAbsolutePath() + "/logs");
-                dir.mkdirs();
-                return dir;
-            }
-        } catch (Exception e) {
+        File vlalDir = VlalLogger.getLogsDir();
+        if (vlalDir != null) {
+            return vlalDir;
         }
         try {
             File dir = new File(ApplicationLoader.applicationContext.getCacheDir() + "/logs");
-            dir.mkdirs();
-            return dir;
-        } catch (Exception e) {
-        }
-        try {
-            File dir = new File(ApplicationLoader.applicationContext.getFilesDir() + "/logs");
             dir.mkdirs();
             return dir;
         } catch (Exception e) {

@@ -522,6 +522,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
         flagSecureReason.attach();
 
         super.onCreate(savedInstanceState);
+        org.telegram.messenger.VlalLogger.ensureStoragePermission(this);
         updateTaskDescription();
         if (Build.VERSION.SDK_INT >= 24) {
             AndroidUtilities.isInMultiwindow = isInMultiWindowMode();
@@ -2112,7 +2113,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                 .setActionToken(intent.getStringExtra(EXTRA_ACTION_TOKEN))
                                 .setActionStatus(success ? Action.Builder.STATUS_TYPE_COMPLETED : Action.Builder.STATUS_TYPE_FAILED)
                                 .build();
-                            FirebaseUserActions.getInstance(this).end(assistAction);
+                            try {
+                                if (!com.google.firebase.FirebaseApp.getApps(org.telegram.messenger.ApplicationLoader.applicationContext).isEmpty()) {
+                                    FirebaseUserActions.getInstance(this).end(assistAction);
+                                }
+                            } catch (Throwable ignored) {
+                            }
                             intent.removeExtra(EXTRA_ACTION_TOKEN);
                         }
                         return true;
@@ -3038,7 +3044,12 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                                     .setActionToken(intent.getStringExtra(EXTRA_ACTION_TOKEN))
                                     .setActionStatus(success ? Action.Builder.STATUS_TYPE_COMPLETED : Action.Builder.STATUS_TYPE_FAILED)
                                     .build();
-                            FirebaseUserActions.getInstance(this).end(assistAction);
+                            try {
+                                if (!com.google.firebase.FirebaseApp.getApps(org.telegram.messenger.ApplicationLoader.applicationContext).isEmpty()) {
+                                    FirebaseUserActions.getInstance(this).end(assistAction);
+                                }
+                            } catch (Throwable ignored) {
+                            }
                             intent.removeExtra(EXTRA_ACTION_TOKEN);
                         }
                         if (code != null || UserConfig.getInstance(currentAccount).isClientActivated()) {

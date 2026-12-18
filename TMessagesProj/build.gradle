@@ -127,7 +127,7 @@ android {
 
     androidResources {
         noCompress += "pack"
-        localeFilters += ["zz"]
+        localeFilters += ["zz", "ru"]
     }
 
     externalNativeBuild.cmake.path 'jni/CMakeLists.txt'

@@ -47,8 +47,13 @@ public class FirebasePhoneNumberVerificationHelper {
     private static FirebasePhoneNumberVerification instance;
 
     private static FirebasePhoneNumberVerification getFpnvInstance() {
-        if (instance == null) {
-            instance = FirebasePhoneNumberVerification.getInstance();
+        try {
+            if (instance == null) {
+                instance = FirebasePhoneNumberVerification.getInstance();
+            }
+        } catch (Throwable t) {
+            FileLog.e(t);
+            instance = null;
         }
         return instance;
     }
@@ -162,20 +167,30 @@ public class FirebasePhoneNumberVerificationHelper {
             return;
         }
 
-        getFpnvInstance().getVerificationSupportInfo()
-            .addOnSuccessListener(AndroidUtilities::runOnUIThread, results -> {
-                final ArrayList<VerificationSupportResult> supportedResults = new ArrayList<>();
-                for (VerificationSupportResult result : results) {
-                    if (result.isSupported()) {
-                        supportedResults.add(result);
+        final FirebasePhoneNumberVerification fpnv = getFpnvInstance();
+        if (fpnv == null) {
+            callback.run(Collections.emptyList());
+            return;
+        }
+        try {
+            fpnv.getVerificationSupportInfo()
+                .addOnSuccessListener(AndroidUtilities::runOnUIThread, results -> {
+                    final ArrayList<VerificationSupportResult> supportedResults = new ArrayList<>();
+                    for (VerificationSupportResult result : results) {
+                        if (result.isSupported()) {
+                            supportedResults.add(result);
+                        }
                     }
-                }
-                callback.run(supportedResults);
-            })
-            .addOnFailureListener(AndroidUtilities::runOnUIThread, error -> {
-                FileLog.e(error);
-                callback.run(Collections.emptyList());
-            });
+                    callback.run(supportedResults);
+                })
+                .addOnFailureListener(AndroidUtilities::runOnUIThread, error -> {
+                    FileLog.e(error);
+                    callback.run(Collections.emptyList());
+                });
+        } catch (Throwable t) {
+            FileLog.e(t);
+            callback.run(Collections.emptyList());
+        }
     }
 
     @OptIn(markerClass = ExperimentalDigitalCredentialApi.class)

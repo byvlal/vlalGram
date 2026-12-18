@@ -318,6 +318,8 @@ public class ApplicationLoader extends Application implements Provider {
             return;
         }
 
+        VlalLogger.init(this);
+
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();
 
@@ -498,11 +500,23 @@ public class ApplicationLoader extends Application implements Provider {
 
     private void initFirebase() {
         AndroidUtilities.runOnUIThread(() -> {
-            firebaseAnalytics = FirebaseAnalytics.getInstance(this);
-            firebaseCrashlytics = FirebaseCrashlytics.getInstance();
-            firebaseCrashlytics.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
-            firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
-            firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
+            try {
+                // vlalGram: google-services plugin is disabled (no Firebase config for the custom package),
+                // so FirebaseApp is not initialized. Calling getInstance() without it throws and kills the app.
+                if (com.google.firebase.FirebaseApp.getApps(this).isEmpty()) {
+                    if (BuildVars.LOGS_ENABLED) {
+                        FileLog.d("Firebase is not configured, skipping analytics/crashlytics init");
+                    }
+                    return;
+                }
+                firebaseAnalytics = FirebaseAnalytics.getInstance(this);
+                firebaseCrashlytics = FirebaseCrashlytics.getInstance();
+                firebaseCrashlytics.setCustomKey("app_flavor", BuildVars.IS_LITE_VERSION ? "lite" : "full");
+                firebaseAnalytics.setAnalyticsCollectionEnabled(ExteraConfig.getUseGoogleAnalytics());
+                firebaseCrashlytics.setCrashlyticsCollectionEnabled(ExteraConfig.getUseGoogleCrashlytics());
+            } catch (Throwable t) {
+                FileLog.e(t);
+            }
         });
     }
 

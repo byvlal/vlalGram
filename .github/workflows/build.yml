@@ -94,6 +94,8 @@ jobs:
           echo "Secrets injected (values hidden)."
 
       - name: Build full arm64 release
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: ./gradlew --no-daemon --build-cache :TMessagesProj:assembleFullArm64Release
 
       - name: Verify embedded API key

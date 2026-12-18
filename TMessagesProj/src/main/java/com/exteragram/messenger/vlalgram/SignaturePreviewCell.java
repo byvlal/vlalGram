@@ -66,7 +66,7 @@ public class SignaturePreviewCell extends LinearLayout implements CustomPreferen
         message.flags = 259;
         message.out = true;
         message.id = 1;
-        int myId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
+        long myId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
         message.from_id = new TLRPC.TL_peerUser();
         message.from_id.user_id = myId != 0 ? myId : 1;
         message.peer_id = new TLRPC.TL_peerUser();

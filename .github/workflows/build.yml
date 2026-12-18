@@ -12,6 +12,11 @@ concurrency:
   group: vlalgram-build-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  CCACHE_COMPRESS: 'true'
+  CCACHE_MAXSIZE: '3G'
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,6 +38,29 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Install ccache
+        run: |
+          if ! command -v ccache >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq ccache; fi
+          ccache --version | head -1
+
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', 'gradle/wrapper/gradle-wrapper.properties', 'gradle.properties', 'buildSrc/**') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Restore ccache
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ runner.os }}-${{ hashFiles('TMessagesProj/jni/**', 'TMessagesProj/build.gradle') }}
+          restore-keys: |
+            ccache-${{ runner.os }}-
 
       - name: Install Android SDK packages
         run: |
@@ -65,8 +93,8 @@ jobs:
           chmod +x gradlew
           echo "Secrets injected (values hidden)."
 
-      - name: Build full AFAT release
-        run: ./gradlew --no-daemon :TMessagesProj:assembleFullAfatRelease
+      - name: Build full arm64 release
+        run: ./gradlew --no-daemon --build-cache :TMessagesProj:assembleFullArm64Release
 
       - name: Verify embedded API key
         env:
@@ -74,13 +102,19 @@ jobs:
           APP_HASH: ${{ secrets.TG_API_HASH }}
         run: |
           set -euo pipefail
-          BC=$(find TMessagesProj/build/generated/source/buildConfig -name BuildConfig.java -path '*full*afat*release*' | head -1 || true)
-          test -n "$BC"
-          grep -qF "public static final int APP_ID = ${APP_ID};" "$BC" || { echo "FAIL: APP_ID mismatch in BuildConfig"; exit 1; }
-          grep -qF "public static final String APP_HASH = \"${APP_HASH}\";" "$BC" || { echo "FAIL: APP_HASH mismatch in BuildConfig"; exit 1; }
+          BC_FILES=$(grep -rl "APP_HASH" TMessagesProj/build/generated --include=BuildConfig.java || true)
+          test -n "$BC_FILES" || { echo "FAIL: generated BuildConfig.java not found"; exit 1; }
+          match=0
+          for f in $BC_FILES; do
+            if grep -qF "int APP_ID = ${APP_ID};" "$f" && grep -qF "String APP_HASH = \"${APP_HASH}\";" "$f"; then
+              match=1
+              echo "BuildConfig OK: $f"
+            fi
+          done
+          test "$match" = "1" || { echo "FAIL: BuildConfig does not contain expected APP_ID/APP_HASH"; exit 1; }
           echo "BuildConfig: APP_ID OK (= ${APP_ID}), APP_HASH OK (matches secret, not printed)"
-          APK=$(find TMessagesProj/build/outputs/apk/full/afat/release -name '*.apk' | head -1)
-          test -n "$APK"
+          APK=$(find TMessagesProj/build/outputs/apk -name '*.apk' | head -1)
+          test -n "$APK" || { echo "FAIL: APK not found"; exit 1; }
           found=0
           for dex in $(unzip -Z1 "$APK" | grep -E '^classes[0-9]*\.dex$'); do
             if unzip -p "$APK" "$dex" | grep -aqF "$APP_HASH"; then
@@ -97,11 +131,15 @@ jobs:
           "$APKSIGNER" verify --print-certs "$APK" | head -8
           echo "Verification PASSED: APK contains the secret API key (value not printed)."
 
+      - name: ccache stats
+        if: always()
+        run: ccache -s || true
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: vlalGram-full-afat-release-${{ github.run_number }}
-          path: TMessagesProj/build/outputs/apk/full/afat/release/*.apk
+          name: vlalGram-arm64-release-${{ github.run_number }}
+          path: TMessagesProj/build/outputs/apk/**/*.apk
           if-no-files-found: error
 
       - name: Clean up secrets

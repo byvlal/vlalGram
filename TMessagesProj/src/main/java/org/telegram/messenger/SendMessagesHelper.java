@@ -4467,8 +4467,8 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
             return;
         }
 
-        LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
         SignatureConfig.applyToSendMessage(currentAccount, sendMessageParams);
+        LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
 
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;

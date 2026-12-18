@@ -28,6 +28,9 @@ public final class SignatureConfig {
     private static final String KEY_POSITION = "signature_position";
     private static final String KEY_QUOTE = "signature_quote";
     private static final String KEY_EMOJIS = "signature_emojis";
+    private static final String KEY_MIGRATION = "migration_version";
+    private static final int MIGRATION_VERSION = 1;
+    private static final String BROKEN_PREFIX = "LOC_ERR:null";
 
     public static final int POSITION_TOP = 0;
     public static final int POSITION_BOTTOM = 1;
@@ -46,11 +49,66 @@ public final class SignatureConfig {
         prefs().edit().putBoolean(KEY_ENABLED, enabled).apply();
     }
 
+    private static synchronized void ensureMigrated() {
+        SharedPreferences p = prefs();
+        if (p.getInt(KEY_MIGRATION, 0) >= MIGRATION_VERSION) {
+            return;
+        }
+        SharedPreferences.Editor editor = p.edit();
+        String text = p.getString(KEY_TEXT, null);
+        String emojisRaw = p.getString(KEY_EMOJIS, null);
+        if (text != null && text.startsWith(BROKEN_PREFIX)) {
+            int removed = 0;
+            String cleaned = text;
+            while (cleaned.startsWith(BROKEN_PREFIX)) {
+                cleaned = cleaned.substring(BROKEN_PREFIX.length());
+                removed += BROKEN_PREFIX.length();
+            }
+            if (cleaned.isEmpty()) {
+                editor.remove(KEY_TEXT).remove(KEY_EMOJIS);
+            } else {
+                editor.putString(KEY_TEXT, cleaned);
+                if (emojisRaw != null) {
+                    try {
+                        JSONArray oldArray = new JSONArray(emojisRaw);
+                        JSONArray newArray = new JSONArray();
+                        for (int i = 0; i < oldArray.length(); i++) {
+                            JSONObject obj = oldArray.optJSONObject(i);
+                            if (obj == null) {
+                                continue;
+                            }
+                            long doc = obj.optLong("document_id", 0);
+                            int offset = obj.optInt("offset", -1) - removed;
+                            int length = obj.optInt("length", 0);
+                            if (doc != 0 && offset >= 0 && length > 0 && offset + length <= cleaned.length()) {
+                                JSONObject o = new JSONObject();
+                                o.put("offset", offset);
+                                o.put("length", length);
+                                o.put("document_id", doc);
+                                newArray.put(o);
+                            }
+                        }
+                        if (newArray.length() == 0) {
+                            editor.remove(KEY_EMOJIS);
+                        } else {
+                            editor.putString(KEY_EMOJIS, newArray.toString());
+                        }
+                    } catch (Exception e) {
+                        editor.remove(KEY_EMOJIS);
+                    }
+                }
+            }
+        }
+        editor.putInt(KEY_MIGRATION, MIGRATION_VERSION);
+        editor.apply();
+    }
+
     public static String getDefaultText() {
         return LocaleController.getString(R.string.SignatureDefaultText);
     }
 
     public static String getText() {
+        ensureMigrated();
         String text = prefs().getString(KEY_TEXT, null);
         if (text == null) {
             return getDefaultText();
@@ -87,6 +145,7 @@ public final class SignatureConfig {
     }
 
     public static ArrayList<EmojiInfo> getEmojis() {
+        ensureMigrated();
         ArrayList<EmojiInfo> result = new ArrayList<>();
         String raw = prefs().getString(KEY_EMOJIS, null);
         if (TextUtils.isEmpty(raw)) {
@@ -134,6 +193,7 @@ public final class SignatureConfig {
     }
 
     public static void setTextAndEmojis(String text, List<EmojiInfo> emojis) {
+        ensureMigrated();
         SharedPreferences.Editor editor = prefs().edit();
         if (text == null) {
             editor.remove(KEY_TEXT);
@@ -240,7 +300,7 @@ public final class SignatureConfig {
 
         Collections.sort(result, (a, b) -> {
             int cmp = Integer.compare(a.offset, b.offset);
-            return cmp != 0 ? cmp : Integer.compare(a.length, b.length);
+            return cmp != 0 ? cmp : Integer.compare(b.length, a.length);
         });
         return new Composed(text, result, sigStart, sigEnd - sigStart);
     }

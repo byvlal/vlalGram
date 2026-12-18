@@ -72,8 +72,8 @@ public class SignatureEditorCell extends LinearLayout implements CustomPreferenc
         editText.setMaxLines(1);
         editText.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         editText.setImeOptions(EditorInfo.IME_ACTION_DONE);
-        editText.setGravity((LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT) | Gravity.CENTER_VERTICAL);
-        editText.setMinHeight(AndroidUtilities.dp(44));
+        editText.setGravity(LocaleController.isRTL ? Gravity.RIGHT : Gravity.LEFT);
+        editText.setPadding(0, AndroidUtilities.dp(11), 0, AndroidUtilities.dp(11));
         row.addView(editText, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL));
 
         emojiButton = new ImageView(context);

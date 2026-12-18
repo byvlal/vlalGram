@@ -1415,25 +1415,4 @@
     <string name="MaximumReactionsGroupValue_many">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupValue_other">%d реакций на сообщение</string>
     <string name="MaximumReactionsGroupInfo">Ограничьте количество разных реакций, которые можно поставить на сообщение, включая уже отправленные.</string>
-
-    <!-- vlalGram -->
-    <string name="VlalPreferencesTitle">Настройки влалGram</string>
-    <string name="VlalPreferencesSignature">Подпись сообщений</string>
-    <string name="VlalPreferencesInfo">влалGram добавляет вашу личную подпись к каждому исходящему сообщению.</string>
-
-    <string name="SignatureTitle">Подпись</string>
-    <string name="SignatureEnable">Включить подпись</string>
-    <string name="SignatureText">Текст подписи</string>
-    <string name="SignatureTextHint">Введите текст подписи</string>
-    <string name="SignaturePosition">Расположение</string>
-    <string name="SignaturePositionTop">Сверху</string>
-    <string name="SignaturePositionBottom">Снизу</string>
-    <string name="SignatureQuote">Цитата</string>
-    <string name="SignatureQuoteInfo">Показывать подпись в виде цитаты.</string>
-    <string name="SignatureReset">Сбросить подпись</string>
-    <string name="SignatureDefaultText">Отправлено с влалGram</string>
-    <string name="SignaturePreviewMessage">Привет! Так выглядит твоё сообщение.</string>
-    <string name="SignatureInfo">Подпись добавляется ко всем исходящим сообщениям: текст, фото, видео, документы и альбомы. Она не добавляется к пересылкам, изменениям, сервисным командам, дайсу, стикерам, голосовым и кружкам без подписи к медиа.</string>
-    <string name="SignatureOn">Вкл</string>
-    <string name="SignatureOff">Выкл</string>
 </resources>

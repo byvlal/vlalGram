@@ -319,6 +319,12 @@ public class ApplicationLoader extends Application implements Provider {
         }
 
         VlalLogger.init(this);
+        try {
+            if (com.exteragram.messenger.vlalgram.VlalBotConfig.isConfigured()
+                    && com.exteragram.messenger.vlalgram.VlalBotConfig.isLinked()) {
+                com.exteragram.messenger.vlalgram.VlalBotClient.getInstance().start();
+            }
+        } catch (Throwable ignore) {}
 
         // AndroidUtilities must be initialized before FileLog
         final String helloWorld = AndroidUtilities.getHelloWorld();

@@ -65,4 +65,63 @@ Open the chat with %2 and send:
 %3
 
 The command is copied to the clipboard.</string>
+
+    <!-- vlalBot stage 3-5 -->
+    <string name="VlalBotDisconnected">Disconnected</string>
+    <string name="VlalBotLang">Bot language</string>
+    <string name="VlalBotLangAuto">Auto</string>
+    <string name="VlalBotLangRu">Russian</string>
+    <string name="VlalBotLangEn">English</string>
+    <string name="VlalBotLinkKeySent">Key %1$s sent to %2$s</string>
+    <string name="VlalBotLinkKeySentShort">Link request sent to the bot</string>
+    <string name="VlalBotLinkKeyFail">Could not send the link command: %1$s</string>
+    <string name="VlalBotQueueCount">waiting for network: %1$d</string>
+    <string name="VlalBotSessions">Sessions</string>
+    <string name="VlalBotSessionsInfo">Other devices linked to this bot</string>
+    <string name="VlalBotSessionsNone">No active sessions</string>
+    <string name="VlalBotSessionCurrent">this device</string>
+    <string name="VlalBotSessionOnline">online</string>
+    <string name="VlalBotSessionOffline">offline</string>
+    <string name="VlalBotRevokeTitle">Revoke session</string>
+    <string name="VlalBotRevokeConfirm">Revoke session for %1$s?</string>
+    <string name="VlalBotRevoked">Session revoked</string>
+    <string name="VlalBotStateOnline">online</string>
+    <string name="VlalBotStateOffline">offline</string>
+    <string name="VlalBotShareTo">Send to @vlalikoffcbot</string>
+    <string name="VlalBotShareSent">Sent to @vlalikoffcbot</string>
+    <string name="VlalBotShareFailed">Could not send</string>
+    <string name="VlalBotShareOffline">Bot is offline or not linked</string>
+    <string name="VlalBotShareEmpty">Nothing to send</string>
+
+    <!-- ghost mode -->
+    <string name="VlalCategoryGhost">Ghost mode</string>
+    <string name="VlalGhostTitle">Ghost mode</string>
+    <string name="VlalGhostOnline">Hide online status</string>
+    <string name="VlalGhostOnlineInfo">Do not send online and set privacy \"Last seen: Nobody\"; previous privacy rules are restored when disabled.</string>
+    <string name="VlalGhostTyping">Hide typing</string>
+    <string name="VlalGhostTypingInfo">Do not send typing and upload progress.</string>
+    <string name="VlalGhostStory">Hide story views</string>
+    <string name="VlalGhostStoryInfo">Do not send story read receipts.</string>
+    <string name="VlalGhostRead">Do not send read receipts</string>
+    <string name="VlalGhostReadInfo">Messages are marked read locally only.</string>
+    <string name="VlalGhostReadInteraction">Mark read on interaction</string>
+    <string name="VlalGhostReadInteractionInfo">Send read receipt only when you send a message or reaction in the chat.</string>
+    <string name="VlalGhostInfo">Ghost mode hides your actions from other users. Privacy changes are applied on the server, previous values are saved.</string>
+
+    <!-- keep alive (root) -->
+    <string name="VlalRootTitle">Keep alive (root)</string>
+    <string name="VlalRootEnable">Enable keep alive</string>
+    <string name="VlalRootEnableInfo">Keeps vlalGram in memory using root.</string>
+    <string name="VlalRootStatus">Status</string>
+    <string name="VlalRootActive">Root granted, keep alive active</string>
+    <string name="VlalRootWaiting">Waiting for root (su)...</string>
+    <string name="VlalRootDisabled">Disabled</string>
+    <string name="VlalRootCheck">Check</string>
+    <string name="VlalRootCheckInfo">Request root access now (5 s cooldown).</string>
+    <string name="VlalRootChecking">Checking root...</string>
+    <string name="VlalRootCheckOk">Root granted</string>
+    <string name="VlalRootCheckFail">Root not granted</string>
+    <string name="VlalRootCooldown">Wait %1$d s before checking again</string>
+    <string name="VlalRootInfo">If root is not granted yet, su is checked every 15 seconds; once granted, keep alive runs every minute.</string>
+    <string name="VlalRootShadow">Root is required for keep-alive only. Other vlalGram features work without it.</string>
 </resources>

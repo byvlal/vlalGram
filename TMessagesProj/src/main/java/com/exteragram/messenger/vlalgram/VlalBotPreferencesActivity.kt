@@ -1,7 +1,5 @@
 package com.exteragram.messenger.vlalgram
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Context
 import android.text.InputType
 import android.text.TextUtils
@@ -28,7 +26,7 @@ import javax.net.ssl.SSLSocket
 
 /**
  * Подключение к серверу vlalBot по адресу/порту (напрямую, без Telegram).
- * Этап 1: настройки адреса и реальная проверка доступности сервера.
+ * Этап 3: статус соединения, автопривязка (/start + /link), сессии, язык.
  */
 class VlalBotPreferencesActivity : BasePreferencesActivity() {
 
@@ -39,11 +37,14 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
         LINK_STATUS,
         CONNECT,
         DISCONNECT,
+        LANG,
+        SESSIONS,
         CHECK,
         RESET
     }
 
     private var statusText: CharSequence? = null
+    private var sessions: List<VlalBotClient.VlalBotSession> = emptyList()
 
     override fun getTitle(): String = getString(R.string.VlalBotTitle)
 
@@ -86,6 +87,13 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
         if (VlalBotConfig.isLinked()) {
             items.add(
                 uButton(
+                    Item.SESSIONS,
+                    getString(R.string.VlalBotSessions),
+                    subtext = if (sessions.isEmpty()) getString(R.string.VlalBotSessionsNone) else getString(R.string.VlalBotSessionsInfo),
+                )
+            )
+            items.add(
+                uButton(
                     Item.DISCONNECT,
                     getString(R.string.VlalBotDisconnect),
                     subtext = getString(R.string.VlalBotDisconnectInfo),
@@ -102,12 +110,19 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
                 )
             )
         }
+        items.add(
+            uButton(
+                Item.LANG,
+                getString(R.string.VlalBotLang),
+                value = languageLabel(),
+            )
+        )
         items.add(UItem.asShadow())
         items.add(
             uButton(
                 Item.CHECK,
                 getString(R.string.VlalBotCheck),
-                subtext = statusText ?: getString(R.string.VlalBotCheckInfo),
+                subtext = statusText ?: connectionSummary(),
                 accent = true,
             )
         )
@@ -123,6 +138,24 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
         items.add(UItem.asShadow())
     }
 
+    private fun languageLabel(): String = when (VlalBotConfig.getLanguageMode()) {
+        "ru" -> getString(R.string.VlalBotLangRu)
+        "en" -> getString(R.string.VlalBotLangEn)
+        else -> getString(R.string.VlalBotLangAuto)
+    }
+
+    private fun connectionSummary(): String {
+        if (!VlalBotConfig.isConfigured()) return getString(R.string.VlalBotCheckInfo)
+        val c = VlalBotClient.getInstance()
+        val sb = StringBuilder()
+        sb.append(if (c.isConnected) getString(R.string.VlalBotStateOnline) else getString(R.string.VlalBotStateOffline))
+        if (c.isConnected && c.latencyMs >= 0) sb.append(" · ").append(c.latencyMs).append(" ms")
+        if (c.serverVersion.isNotEmpty()) sb.append(" · v").append(c.serverVersion)
+        val q = c.pendingCount
+        if (q > 0) sb.append(" · ").append(LocaleController.formatString(R.string.VlalBotQueueCount, q))
+        return sb.toString()
+    }
+
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             Item.HOST.ordinal + 1 -> showHostDialog()
@@ -133,6 +166,11 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
             }
             Item.CONNECT.ordinal + 1 -> startLink()
             Item.DISCONNECT.ordinal + 1 -> disconnect()
+            Item.LANG.ordinal + 1 -> {
+                VlalBotConfig.cycleLanguageMode()
+                refresh()
+            }
+            Item.SESSIONS.ordinal + 1 -> showSessionsDialog()
             Item.CHECK.ordinal + 1 -> checkConnection()
             Item.RESET.ordinal + 1 -> showResetDialog()
         }
@@ -236,10 +274,52 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
             .setTitle(getString(R.string.VlalBotReset))
             .setMessage(getString(R.string.VlalBotResetInfo))
             .setPositiveButton(getString(R.string.Reset)) { dialogInterface, _ ->
+                VlalBotClient.getInstance().stop()
                 VlalBotConfig.reset()
                 statusText = null
+                sessions = emptyList()
                 refresh()
                 dialogInterface.dismiss()
+            }
+            .setNegativeButton(getString(R.string.Cancel), null)
+            .show()
+    }
+
+    private fun showSessionsDialog() {
+        val activityContext = context ?: return
+        val c = VlalBotClient.getInstance()
+        c.requestSessions()
+        if (sessions.isEmpty()) {
+            statusText = getString(R.string.VlalBotSessionsNone)
+            refresh()
+            return
+        }
+        val labels = sessions.map { s ->
+            val device = if (s.device.isNullOrEmpty()) "vlalGram" else s.device
+            val state = if (s.online) getString(R.string.VlalBotSessionOnline) else getString(R.string.VlalBotSessionOffline)
+            val cur = if (s.current) " · " + getString(R.string.VlalBotSessionCurrent) else ""
+            device + " · " + state + cur
+        }.toTypedArray()
+        AlertDialog.Builder(activityContext, resourceProvider)
+            .setTitle(getString(R.string.VlalBotSessions))
+            .setItems(labels) { dialog, which ->
+                val s = sessions.getOrNull(which) ?: return@setItems
+                if (s.current) {
+                    dialog.dismiss()
+                    disconnect()
+                    return@setItems
+                }
+                AlertDialog.Builder(activityContext, resourceProvider)
+                    .setTitle(getString(R.string.VlalBotRevokeTitle))
+                    .setMessage(LocaleController.formatString(R.string.VlalBotRevokeConfirm, s.device ?: "vlalGram"))
+                    .setPositiveButton(getString(R.string.RevokeButton)) { _, _ ->
+                        c.revokeSession(s.clientId)
+                        statusText = getString(R.string.VlalBotRevoked)
+                        refresh()
+                    }
+                    .setNegativeButton(getString(R.string.Cancel), null)
+                    .show()
+                dialog.dismiss()
             }
             .setNegativeButton(getString(R.string.Cancel), null)
             .show()
@@ -296,32 +376,36 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
 
     private val botListener = object : VlalBotClient.Listener {
         override fun onStateChanged(connected: Boolean, linked: Boolean) {
+            if (linked) VlalBotClient.getInstance().requestSessions()
             refresh()
         }
 
         override fun onLinkKey(key: String, bot: String, expiresIn: Int) {
-            val linkCommand = "/link " + key
-            val activityContext = context ?: return
-            try {
-                val cm = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("vlalBot", linkCommand))
-            } catch (ignore: Throwable) {
+            statusText = LocaleController.formatString(R.string.VlalBotLinkKeySent, key, "@" + bot)
+            refresh()
+            val fragment = this@VlalBotPreferencesActivity
+            VlalBotLinker.link(fragment, bot, key) { ok, detail ->
+                statusText = if (ok) getString(R.string.VlalBotLinkKeySentShort)
+                else LocaleController.formatString(R.string.VlalBotLinkKeyFail, detail ?: "")
+                refresh()
             }
-            AlertDialog.Builder(activityContext, resourceProvider)
-                .setTitle(getString(R.string.VlalBotLinkKeyTitle))
-                .setMessage(LocaleController.formatString(R.string.VlalBotLinkKeyText, key, "@" + bot, linkCommand))
-                .setPositiveButton(getString(R.string.OK)) { dialogInterface, _ ->
-                    messagesController.openByUserName(bot, this@VlalBotPreferencesActivity, 1)
-                    dialogInterface.dismiss()
-                }
-                .setNegativeButton(getString(R.string.Cancel), null)
-                .show()
         }
 
-        override fun onCommands(items: MutableList<VlalBotClient.VlalBotCommand>?) {
+        override fun onCommands(items: MutableList<VlalBotClient.VlalBotCommand>?, snippets: MutableList<VlalBotClient.VlalBotSnippet>?) {
+            refresh()
         }
 
-        override fun onExecResult(req: String?, ok: Boolean, detail: String?, active: Boolean) {
+        override fun onExecResult(req: String?, ok: Boolean, detail: String?, active: Boolean, durationMs: Int) {
+            refresh()
+        }
+
+        override fun onSessions(items: MutableList<VlalBotClient.VlalBotSession>?) {
+            sessions = items ?: emptyList()
+            refresh()
+        }
+
+        override fun onLatency(latencyMs: Int) {
+            refresh()
         }
     }
 
@@ -331,7 +415,7 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
             refresh()
             return
         }
-        VlalBotClient.getInstance().setListener(botListener)
+        VlalBotClient.getInstance().addListener(botListener)
         VlalBotClient.getInstance().start()
         VlalBotClient.getInstance().requestLink()
         statusText = getString(R.string.VlalBotConnecting)
@@ -339,20 +423,28 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
     }
 
     private fun disconnect() {
-        VlalBotClient.getInstance().stop()
+        VlalBotClient.getInstance().unlinkAndStop()
         VlalBotConfig.reset()
+        sessions = emptyList()
+        statusText = getString(R.string.VlalBotDisconnected)
         refresh()
     }
 
     override fun onResume() {
         super.onResume()
-        VlalBotClient.getInstance().setListener(botListener)
+        VlalBotClient.getInstance().addListener(botListener)
+        if (VlalBotConfig.isConfigured()) {
+            VlalBotClient.getInstance().start()
+        }
+        if (VlalBotClient.getInstance().isConnected && VlalBotClient.getInstance().isLinked) {
+            VlalBotClient.getInstance().requestSessions()
+        }
         refresh()
     }
 
     override fun onPause() {
         super.onPause()
-        VlalBotClient.getInstance().setListener(null)
+        VlalBotClient.getInstance().removeListener(botListener)
     }
 
     companion object {

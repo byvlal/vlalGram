@@ -134,6 +134,8 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.vlalgram.VlalBotConfig;
+import com.exteragram.messenger.vlalgram.VlalBotShare;
 import com.exteragram.messenger.export.ui.ExportActivity;
 import com.exteragram.messenger.player.PlayerLauncher;
 import com.exteragram.messenger.player.mini.MiniPlayerUiHelper;
@@ -1497,6 +1499,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int OPTION_IMPORT_SETTINGS = 207;
     private final static int OPTION_PLUGINS_ITEMS = 208;
     private final static int OPTION_GO_TO_POST = 209;
+    public final static int OPTION_VLALBOT_SHARE = 210;
 
     private final Client client = new Client.Builder().build();
 
@@ -36333,6 +36336,10 @@ public class ChatActivity extends BaseFragment implements
         }
         boolean preserveDim = false;
         switch (option) {
+            case OPTION_VLALBOT_SHARE: {
+                VlalBotShare.share(this, selectedObject);
+                break;
+            }
             case OPTION_RETRY: {
                 final MessageObject object = selectedObject;
                 final MessageObject.GroupedMessages group = selectedObjectGroup;
@@ -50208,6 +50215,11 @@ public class ChatActivity extends BaseFragment implements
             items.add(getString(R.string.WelcomeMessageRevert));
             options.add(OPTION_WELCOME_REVERT);
             icons.add(R.drawable.outline_revert_24);
+        }
+        if (VlalBotConfig.isConfigured() && VlalBotShare.hasShareableContent(message)) {
+            items.add(LocaleController.getString(R.string.VlalBotShareTo));
+            options.add(OPTION_VLALBOT_SHARE);
+            icons.add(R.drawable.msg_bot);
         }
     }
 

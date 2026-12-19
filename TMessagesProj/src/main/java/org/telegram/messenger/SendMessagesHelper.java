@@ -55,6 +55,7 @@ import com.exteragram.messenger.plugins.PluginsController;
 import com.exteragram.messenger.plugins.hooks.PluginsHooks;
 import com.exteragram.messenger.utils.text.LocaleUtils;
 import com.exteragram.messenger.vlalgram.SignatureConfig;
+import com.exteragram.messenger.vlalgram.GhostController;
 import com.exteragram.messenger.utils.media.MediaUtils;
 
 import org.json.JSONObject;
@@ -4021,6 +4022,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
         if (messageObject == null || parentFragment == null) {
             return;
         }
+        GhostController.onInteraction(currentAccount, messageObject.getDialogId());
         TLRPC.TL_messages_sendReaction req = new TLRPC.TL_messages_sendReaction();
         if (messageObject.messageOwner.isThreadMessage && messageObject.messageOwner.fwd_from != null) {
             req.peer = getMessagesController().getInputPeer(messageObject.getFromChatId());
@@ -4469,6 +4471,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
 
         SignatureConfig.applyToSendMessage(currentAccount, sendMessageParams);
         LocaleUtils.replaceCustomEmojis(currentAccount, sendMessageParams.peer, sendMessageParams.entities);
+        GhostController.onInteraction(currentAccount, sendMessageParams.peer);
 
         final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                 sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;

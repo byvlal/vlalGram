@@ -4,13 +4,19 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.text.TextUtils;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.telegram.messenger.ApplicationLoader;
+import org.telegram.messenger.LocaleController;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 /**
- * Хранилище настроек прямого подключения к серверу vlalBot.
- * Секретов в коде нет: адрес вводит пользователь, токен выдаёт сервер после /link.
+ * Хранилище настроек прямого подключения к серверу vlalBot и локальных
+ * данных панели (избранное, история, очередь, кэш сниппетов/сессий).
+ * Секретов в коде нет: адрес вводит пользователь, привязка подтверждается в Telegram.
  */
 public final class VlalBotConfig {
 
@@ -23,9 +29,18 @@ public final class VlalBotConfig {
     private static final String KEY_SESSION = "bot_session";
     private static final String KEY_CLIENT_ID = "bot_client_id";
     private static final String KEY_LINKED_USER = "bot_linked_user";
+    private static final String KEY_LANG = "bot_lang";
+    private static final String KEY_FAVORITES = "bot_favorites";
+    private static final String KEY_HISTORY = "bot_history";
+    private static final String KEY_QUEUE = "bot_queue";
+    private static final String KEY_SNIPPETS = "bot_snippets";
+    private static final String KEY_SESSIONS = "bot_sessions_cache";
+    private static final String KEY_COMMANDS_CACHE = "bot_commands_cache";
 
     public static final int DEFAULT_PORT_TLS = 443;
     public static final int DEFAULT_PORT_PLAIN = 80;
+    public static final int MAX_HISTORY = 20;
+    public static final int MAX_QUEUE = 50;
 
     private VlalBotConfig() {}
 
@@ -101,21 +116,162 @@ public final class VlalBotConfig {
     }
 
     public static boolean isLinked() {
-        return !TextUtils.isEmpty(getToken()) && getLinkedUserId() != 0L;
+        return getLinkedUserId() != 0L;
     }
 
     public static String getAddress() {
         return getHost() + ":" + getPort();
     }
 
+    // ── язык команд ─────────────────────────────────────────────────
+
+    /** Режим языка: auto / ru / en. */
+    public static String getLanguageMode() {
+        return prefs().getString(KEY_LANG, "auto");
+    }
+
+    public static void setLanguageMode(String mode) {
+        prefs().edit().putString(KEY_LANG, mode == null ? "auto" : mode).apply();
+    }
+
+    public static String cycleLanguageMode() {
+        String cur = getLanguageMode();
+        String next = "auto".equals(cur) ? "ru" : "ru".equals(cur) ? "en" : "auto";
+        setLanguageMode(next);
+        return next;
+    }
+
+    public static boolean isRussian() {
+        String mode = getLanguageMode();
+        if ("ru".equals(mode)) return true;
+        if ("en".equals(mode)) return false;
+        try {
+            String code = LocaleController.getInstance().getCurrentLocale().getLanguage();
+            return code != null && code.toLowerCase().startsWith("ru");
+        } catch (Throwable ignore) {
+            return false;
+        }
+    }
+
+    // ── избранные команды ───────────────────────────────────────────
+
+    public static List<String> getFavorites() {
+        ArrayList<String> out = new ArrayList<>();
+        try {
+            JSONArray arr = new JSONArray(prefs().getString(KEY_FAVORITES, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                String id = arr.optString(i);
+                if (!TextUtils.isEmpty(id) && !out.contains(id)) out.add(id);
+            }
+        } catch (Throwable ignore) {
+        }
+        return out;
+    }
+
+    public static void setFavorites(List<String> ids) {
+        JSONArray arr = new JSONArray();
+        if (ids != null) {
+            for (String id : ids) {
+                if (!TextUtils.isEmpty(id)) arr.put(id);
+            }
+        }
+        prefs().edit().putString(KEY_FAVORITES, arr.toString()).apply();
+    }
+
+    public static boolean isFavorite(String id) {
+        return id != null && getFavorites().contains(id);
+    }
+
+    public static void toggleFavorite(String id) {
+        if (TextUtils.isEmpty(id)) return;
+        List<String> fav = getFavorites();
+        if (fav.contains(id)) fav.remove(id); else fav.add(0, id);
+        setFavorites(fav);
+    }
+
+    // ── история команд ──────────────────────────────────────────────
+
+    public static JSONArray getHistory() {
+        try {
+            return new JSONArray(prefs().getString(KEY_HISTORY, "[]"));
+        } catch (Throwable ignore) {
+            return new JSONArray();
+        }
+    }
+
+    public static void addHistory(String cmd, long chatId) {
+        if (TextUtils.isEmpty(cmd)) return;
+        try {
+            JSONArray old = getHistory();
+            JSONArray out = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("cmd", cmd);
+            item.put("chat", chatId);
+            item.put("ts", System.currentTimeMillis());
+            out.put(item);
+            for (int i = 0; i < old.length() && out.length() < MAX_HISTORY; i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o == null) continue;
+                if (cmd.equals(o.optString("cmd")) && o.optLong("chat") == chatId) continue;
+                out.put(o);
+            }
+            prefs().edit().putString(KEY_HISTORY, out.toString()).apply();
+        } catch (Throwable ignore) {
+        }
+    }
+
+    // ── оффлайн-очередь exec ────────────────────────────────────────
+
+    public static JSONArray getQueue() {
+        try {
+            return new JSONArray(prefs().getString(KEY_QUEUE, "[]"));
+        } catch (Throwable ignore) {
+            return new JSONArray();
+        }
+    }
+
+    public static void setQueue(JSONArray queue) {
+        prefs().edit().putString(KEY_QUEUE, queue == null ? "[]" : queue.toString()).apply();
+    }
+
+    public static int getQueueSize() {
+        return getQueue().length();
+    }
+
+    // ── кэш ответов сервера ─────────────────────────────────────────
+
+    public static String getSnippetsJson() {
+        return prefs().getString(KEY_SNIPPETS, "[]");
+    }
+
+    public static void setSnippetsJson(String json) {
+        prefs().edit().putString(KEY_SNIPPETS, json == null ? "[]" : json).apply();
+    }
+
+    public static String getSessionsCacheJson() {
+        return prefs().getString(KEY_SESSIONS, "[]");
+    }
+
+    public static void setSessionsCacheJson(String json) {
+        prefs().edit().putString(KEY_SESSIONS, json == null ? "[]" : json).apply();
+    }
+
+    public static String getCommandsCacheJson() {
+        return prefs().getString(KEY_COMMANDS_CACHE, "[]");
+    }
+
+    public static void setCommandsCacheJson(String json) {
+        prefs().edit().putString(KEY_COMMANDS_CACHE, json == null ? "[]" : json).apply();
+    }
+
     /** Сбрасывает адрес, порт, сессию и привязку. clientId остаётся — он не секрет. */
     public static void reset() {
-        prefs().edit()
+        SharedPreferences.Editor e = prefs().edit()
                 .remove(KEY_HOST)
                 .remove(KEY_PORT)
                 .remove(KEY_TOKEN)
                 .remove(KEY_SESSION)
-                .remove(KEY_LINKED_USER)
-                .apply();
+                .remove(KEY_LINKED_USER);
+        e.apply();
     }
 }

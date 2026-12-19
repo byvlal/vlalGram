@@ -90,6 +90,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.exteragram.messenger.ExteraConfig;
+import com.exteragram.messenger.vlalgram.VlalBotPanel;
 import com.exteragram.messenger.components.TranslateBeforeSendWrapper;
 import com.exteragram.messenger.utils.system.SystemUtils;
 import com.exteragram.messenger.utils.text.LocaleUtils;
@@ -207,6 +208,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
     public static final int LAYOUT_TYPE_LINK = 15;
     public static final int LAYOUT_TYPE_RICH = 16;
     public static final int LAYOUT_TYPE_MONEY = 17;
+    public static final int LAYOUT_TYPE_VLALBOT = 18;
 
     private static final int ANIMATOR_ID_CAPTION_ABOVE = 0;
     private static final int ANIMATOR_ID_CAPTION_VISIBLE = 1;
@@ -2910,6 +2912,12 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         layouts[10] = richLayout = new ChatAttachAlertRichLayout(this, getContext(), currentAccount, resourcesProvider);
                     }
                     showLayout(richLayout);
+                } else if (num == LAYOUT_TYPE_VLALBOT) {
+                    if (lastFragment instanceof ChatActivity) {
+                        VlalBotPanel panel = new VlalBotPanel((ChatActivity) lastFragment, ((ChatActivity) lastFragment).getDialogId());
+                        dismiss();
+                        panel.show();
+                    }
                 } else if (view.getTag() instanceof Integer) {
                     delegate.didPressedButton((Integer) view.getTag(), true, true, 0, 0, 0, isCaptionAbove(), false, 0);
                 }
@@ -6865,6 +6873,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
         private int emojiButton;
         private int linksButton;
         private int richButton;
+        private int vlalBotButton;
         private int buttonsCount;
 
         public ButtonsAdapter(Context context) {
@@ -6944,6 +6953,9 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                         attachButton.setTextAndIcon(LAYOUT_TYPE_RICH, getString(R.string.AttachArticle), GlassTabView.TabAnimation.ARTICLE);
                         attachButton.setTag(LAYOUT_TYPE_RICH);
                         needPremium = !MessagesController.getInstance(currentAccount).storyEntitiesAllowed();
+                    } else if (position == vlalBotButton) {
+                        attachButton.setTextAndIcon(LAYOUT_TYPE_VLALBOT, getString(R.string.VlalBotTitle), GlassTabView.TabAnimation.LINK);
+                        attachButton.setTag(LAYOUT_TYPE_VLALBOT);
                     }
                     attachButton.glassTabView.setCounter(err ? "!" : null, err, false);
                     attachButton.glassTabView.setPremiumBadge(needPremium && !UserConfig.getInstance(currentAccount).isPremium());
@@ -7000,6 +7012,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
             stickerButton = -1;
             linksButton = -1;
             richButton = -1;
+            vlalBotButton = -1;
             emojiButton = -1;
             attachBotsStartRow = -1;
             attachBotsEndRow = -1;
@@ -7052,6 +7065,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
                 TLRPC.Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
                 final boolean paidUser = user != null && ((ChatActivity) baseFragment).getMessagesController().getSendPaidMessagesStars(user.id) > 0;
                 galleryButton = buttonsCount++;
+                vlalBotButton = buttonsCount++;
                 documentButton = buttonsCount++;
                 if (MessagesController.getInstance(currentAccount).config.walletAvailable.get() && ((ChatActivity) baseFragment).getChatMode() == ChatActivity.MODE_DEFAULT && isMoneyTabRecipient(user)) {
                     moneyButton = buttonsCount++;

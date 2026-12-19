@@ -13,7 +13,9 @@ class VlalPreferencesActivity : BasePreferencesActivity() {
 
     enum class VlalItem {
         BOT,
-        SIGNATURE
+        SIGNATURE,
+        GHOST,
+        ROOT
     }
 
     companion object {
@@ -55,12 +57,37 @@ class VlalPreferencesActivity : BasePreferencesActivity() {
             )
         )
         items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.VlalCategoryGhost)))
+        items.add(
+            uButton(
+                VlalItem.GHOST,
+                getString(R.string.VlalGhostTitle),
+                R.drawable.msg_secret,
+                subtext = getString(R.string.VlalGhostInfo),
+                linkAlias = "ghost",
+            )
+        )
+        items.add(
+            uButton(
+                VlalItem.ROOT,
+                getString(R.string.VlalRootTitle),
+                R.drawable.msg_permissions,
+                subtext = if (VlalRootKeepAlive.isEnabled())
+                    (if (VlalRootKeepAlive.isRootGranted()) getString(R.string.VlalRootActive) else getString(R.string.VlalRootWaiting))
+                else getString(R.string.VlalRootInfo),
+                linkAlias = "rootkeepalive",
+            )
+        )
+        items.add(UItem.asShadow())
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
             VlalItem.BOT.ordinal + 1 -> presentFragment(VlalBotPreferencesActivity())
             VlalItem.SIGNATURE.ordinal + 1 -> presentFragment(SignaturePreferencesActivity())
+            VlalItem.GHOST.ordinal + 1 -> presentFragment(GhostPreferencesActivity())
+            VlalItem.ROOT.ordinal + 1 -> presentFragment(VlalRootPreferencesActivity())
         }
     }
 }

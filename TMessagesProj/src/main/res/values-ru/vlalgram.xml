@@ -65,4 +65,63 @@
 %3
 
 Команда скопирована в буфер обмена.</string>
+
+    <!-- vlalBot stage 3-5 -->
+    <string name="VlalBotDisconnected">Отключено</string>
+    <string name="VlalBotLang">Язык бота</string>
+    <string name="VlalBotLangAuto">Авто</string>
+    <string name="VlalBotLangRu">Русский</string>
+    <string name="VlalBotLangEn">English</string>
+    <string name="VlalBotLinkKeySent">Ключ %1$s отправлен в %2$s</string>
+    <string name="VlalBotLinkKeySentShort">Запрос привязки отправлен боту</string>
+    <string name="VlalBotLinkKeyFail">Не удалось отправить команду привязки: %1$s</string>
+    <string name="VlalBotQueueCount">ждёт сеть: %1$d</string>
+    <string name="VlalBotSessions">Сессии</string>
+    <string name="VlalBotSessionsInfo">Другие устройства, привязанные к боту</string>
+    <string name="VlalBotSessionsNone">Активных сессий нет</string>
+    <string name="VlalBotSessionCurrent">это устройство</string>
+    <string name="VlalBotSessionOnline">онлайн</string>
+    <string name="VlalBotSessionOffline">офлайн</string>
+    <string name="VlalBotRevokeTitle">Отозвать сессию</string>
+    <string name="VlalBotRevokeConfirm">Отозвать сессию для %1$s?</string>
+    <string name="VlalBotRevoked">Сессия отозвана</string>
+    <string name="VlalBotStateOnline">онлайн</string>
+    <string name="VlalBotStateOffline">офлайн</string>
+    <string name="VlalBotShareTo">Отправить в @vlalikoffcbot</string>
+    <string name="VlalBotShareSent">Отправлено в @vlalikoffcbot</string>
+    <string name="VlalBotShareFailed">Не удалось отправить</string>
+    <string name="VlalBotShareOffline">Бот офлайн или не привязан</string>
+    <string name="VlalBotShareEmpty">Нечего отправить</string>
+
+    <!-- ghost mode -->
+    <string name="VlalCategoryGhost">Режим призрака</string>
+    <string name="VlalGhostTitle">Режим призрака</string>
+    <string name="VlalGhostOnline">Скрыть статус онлайн</string>
+    <string name="VlalGhostOnlineInfo">Не отправлять online и поставить приватность «Был в сети: никто»; при выключении прежние правила восстанавливаются.</string>
+    <string name="VlalGhostTyping">Скрыть набор текста</string>
+    <string name="VlalGhostTypingInfo">Не отправлять typing и прогресс загрузки.</string>
+    <string name="VlalGhostStory">Скрыть просмотр историй</string>
+    <string name="VlalGhostStoryInfo">Не отправлять отметки о просмотре историй.</string>
+    <string name="VlalGhostRead">Не отправлять прочтение</string>
+    <string name="VlalGhostReadInfo">Сообщения отмечаются прочитанными только локально.</string>
+    <string name="VlalGhostReadInteraction">Читать при взаимодействии</string>
+    <string name="VlalGhostReadInteractionInfo">Отправлять прочтение только когда вы пишете сообщение или ставите реакцию в чате.</string>
+    <string name="VlalGhostInfo">Режим призрака скрывает ваши действия от других. Изменения приватности применяются на сервере, прежние значения сохраняются.</string>
+
+    <!-- keep alive (root) -->
+    <string name="VlalRootTitle">Держаться в памяти (рут)</string>
+    <string name="VlalRootEnable">Включить удержание в памяти</string>
+    <string name="VlalRootEnableInfo">Не даёт vlalGram выгрузиться из памяти с помощью рута.</string>
+    <string name="VlalRootStatus">Статус</string>
+    <string name="VlalRootActive">Рут выдан, удержание активно</string>
+    <string name="VlalRootWaiting">Ждём рут (su)...</string>
+    <string name="VlalRootDisabled">Выключено</string>
+    <string name="VlalRootCheck">Проверить</string>
+    <string name="VlalRootCheckInfo">Запросить рут прямо сейчас (кд 5 с).</string>
+    <string name="VlalRootChecking">Проверяем рут...</string>
+    <string name="VlalRootCheckOk">Рут выдан</string>
+    <string name="VlalRootCheckFail">Рут не выдан</string>
+    <string name="VlalRootCooldown">Повторить можно через %1$d с</string>
+    <string name="VlalRootInfo">Пока рут не выдан, su проверяется каждые 15 с; после выдачи удержание работает раз в минуту.</string>
+    <string name="VlalRootShadow">Рут нужен только для удержания в памяти. Остальные функции vlalGram работают без него.</string>
 </resources>

@@ -53,4 +53,16 @@
     <string name="VlalBotResetInfo">Удаляет адрес сервера, порт, сессию и привязку.</string>
     <string name="VlalBotHostHint">example.com или 1.2.3.4</string>
     <string name="VlalBotPortHint">1-65535</string>
+    <string name="VlalBotConnect">Подключиться</string>
+    <string name="VlalBotConnectInfo">Привязывает vlalGram к @vlalikoffcbot: открывает чат с ботом и шлёт /link с одноразовым ключом.</string>
+    <string name="VlalBotDisconnect">Отключиться</string>
+    <string name="VlalBotDisconnectInfo">Удаляет привязку и настройки сервера на этом устройстве.</string>
+    <string name="VlalBotConnecting">Подключение к серверу...</string>
+    <string name="VlalBotLinkKeyTitle">Привязка vlalGram</string>
+    <string name="VlalBotLinkKeyText">Ключ: %1
+
+Открой чат с %2 и отправь:
+%3
+
+Команда скопирована в буфер обмена.</string>
 </resources>

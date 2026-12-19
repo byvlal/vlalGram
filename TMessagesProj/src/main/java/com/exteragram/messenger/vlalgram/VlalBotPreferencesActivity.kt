@@ -1,5 +1,7 @@
 package com.exteragram.messenger.vlalgram
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.text.InputType
 import android.text.TextUtils
@@ -35,6 +37,8 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
         PORT,
         TLS,
         LINK_STATUS,
+        CONNECT,
+        DISCONNECT,
         CHECK,
         RESET
     }
@@ -79,6 +83,26 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
             )
         )
         items.add(UItem.asShadow())
+        if (VlalBotConfig.isLinked()) {
+            items.add(
+                uButton(
+                    Item.DISCONNECT,
+                    getString(R.string.VlalBotDisconnect),
+                    subtext = getString(R.string.VlalBotDisconnectInfo),
+                    red = true,
+                )
+            )
+        } else {
+            items.add(
+                uButton(
+                    Item.CONNECT,
+                    getString(R.string.VlalBotConnect),
+                    subtext = getString(R.string.VlalBotConnectInfo),
+                    accent = true,
+                )
+            )
+        }
+        items.add(UItem.asShadow())
         items.add(
             uButton(
                 Item.CHECK,
@@ -107,6 +131,8 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
                 toggleBooleanSettingAndRefresh(item) { VlalBotConfig.setTls(it) }
                 statusText = null
             }
+            Item.CONNECT.ordinal + 1 -> startLink()
+            Item.DISCONNECT.ordinal + 1 -> disconnect()
             Item.CHECK.ordinal + 1 -> checkConnection()
             Item.RESET.ordinal + 1 -> showResetDialog()
         }
@@ -266,6 +292,67 @@ class VlalBotPreferencesActivity : BasePreferencesActivity() {
                 refresh()
             }
         }
+    }
+
+    private val botListener = object : VlalBotClient.Listener {
+        override fun onStateChanged(connected: Boolean, linked: Boolean) {
+            refresh()
+        }
+
+        override fun onLinkKey(key: String, bot: String, expiresIn: Int) {
+            val linkCommand = "/link " + key
+            val activityContext = context ?: return
+            try {
+                val cm = activityContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("vlalBot", linkCommand))
+            } catch (ignore: Throwable) {
+            }
+            AlertDialog.Builder(activityContext, resourceProvider)
+                .setTitle(getString(R.string.VlalBotLinkKeyTitle))
+                .setMessage(LocaleController.formatString(R.string.VlalBotLinkKeyText, key, "@" + bot, linkCommand))
+                .setPositiveButton(getString(R.string.OK)) { dialogInterface, _ ->
+                    messagesController.openByUserName(bot, this@VlalBotPreferencesActivity, 1)
+                    dialogInterface.dismiss()
+                }
+                .setNegativeButton(getString(R.string.Cancel), null)
+                .show()
+        }
+
+        override fun onCommands(items: MutableList<VlalBotClient.VlalBotCommand>?) {
+        }
+
+        override fun onExecResult(req: String?, ok: Boolean, detail: String?, active: Boolean) {
+        }
+    }
+
+    private fun startLink() {
+        if (!VlalBotConfig.isConfigured()) {
+            statusText = getString(R.string.VlalBotNeedHost)
+            refresh()
+            return
+        }
+        VlalBotClient.getInstance().setListener(botListener)
+        VlalBotClient.getInstance().start()
+        VlalBotClient.getInstance().requestLink()
+        statusText = getString(R.string.VlalBotConnecting)
+        refresh()
+    }
+
+    private fun disconnect() {
+        VlalBotClient.getInstance().stop()
+        VlalBotConfig.reset()
+        refresh()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        VlalBotClient.getInstance().setListener(botListener)
+        refresh()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        VlalBotClient.getInstance().setListener(null)
     }
 
     companion object {

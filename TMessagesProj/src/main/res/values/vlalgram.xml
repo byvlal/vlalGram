@@ -53,4 +53,16 @@
     <string name="VlalBotResetInfo">Removes the server address, port, session and link.</string>
     <string name="VlalBotHostHint">example.com or 1.2.3.4</string>
     <string name="VlalBotPortHint">1-65535</string>
+    <string name="VlalBotConnect">Connect</string>
+    <string name="VlalBotConnectInfo">Links vlalGram to @vlalikoffcbot: opens the bot chat and sends /link with a one-time key.</string>
+    <string name="VlalBotDisconnect">Disconnect</string>
+    <string name="VlalBotDisconnectInfo">Removes the link and server settings from this device.</string>
+    <string name="VlalBotConnecting">Connecting to server...</string>
+    <string name="VlalBotLinkKeyTitle">Link vlalGram</string>
+    <string name="VlalBotLinkKeyText">Key: %1
+
+Open the chat with %2 and send:
+%3
+
+The command is copied to the clipboard.</string>
 </resources>

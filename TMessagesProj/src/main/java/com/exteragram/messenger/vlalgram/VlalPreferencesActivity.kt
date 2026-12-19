@@ -12,6 +12,7 @@ import java.util.ArrayList
 class VlalPreferencesActivity : BasePreferencesActivity() {
 
     enum class VlalItem {
+        BOT,
         SIGNATURE
     }
 
@@ -30,6 +31,20 @@ class VlalPreferencesActivity : BasePreferencesActivity() {
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         items.add(UItem.asCustomShadow(headerCell, 198).setId(HEADER_ID))
+
+        items.add(UItem.asHeader(getString(R.string.VlalCategoryEcosystem)))
+        items.add(
+            uButton(
+                VlalItem.BOT,
+                getString(R.string.VlalBotTitle),
+                R.drawable.msg_bot,
+                subtext = getString(R.string.VlalBotInfo),
+                linkAlias = "vlalbot",
+            )
+        )
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.VlalCategoryMessages)))
         items.add(
             uButton(
                 VlalItem.SIGNATURE,
@@ -44,6 +59,7 @@ class VlalPreferencesActivity : BasePreferencesActivity() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
+            VlalItem.BOT.ordinal + 1 -> presentFragment(VlalBotPreferencesActivity())
             VlalItem.SIGNATURE.ordinal + 1 -> presentFragment(SignaturePreferencesActivity())
         }
     }

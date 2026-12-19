@@ -31,4 +31,26 @@
     <string name="SignatureInfo">The signature is added to all outgoing messages: text, photos, videos, documents and albums. It is not added to forwards, edits, slash commands, dice, stickers, voice and round messages without a caption.</string>
     <string name="SignatureOn">On</string>
     <string name="SignatureOff">Off</string>
+    <!-- vlalBot: direct server connection -->
+    <string name="VlalCategoryEcosystem">Ecosystem</string>
+    <string name="VlalCategoryMessages">Messages</string>
+    <string name="VlalBotTitle">vlalBot</string>
+    <string name="VlalBotInfo">Direct connection to the vlalBot server: command list, execution and live progress.</string>
+    <string name="VlalBotServer">Server</string>
+    <string name="VlalBotPort">Port</string>
+    <string name="VlalBotTls">Use TLS</string>
+    <string name="VlalBotNotSet">not set</string>
+    <string name="VlalBotLink">Link</string>
+    <string name="VlalBotLinkedUser">Account %1$s</string>
+    <string name="VlalBotNotLinked">Not linked</string>
+    <string name="VlalBotCheck">Check connection</string>
+    <string name="VlalBotCheckInfo">Checks that the vlalBot server answers at this address.</string>
+    <string name="VlalBotChecking">Checking\u2026</string>
+    <string name="VlalBotCheckOk">Server answered in %1$d ms</string>
+    <string name="VlalBotCheckFail">Failed: %1$s</string>
+    <string name="VlalBotNeedHost">Set the server address first</string>
+    <string name="VlalBotReset">Reset connection settings</string>
+    <string name="VlalBotResetInfo">Removes the server address, port, session and link.</string>
+    <string name="VlalBotHostHint">example.com or 1.2.3.4</string>
+    <string name="VlalBotPortHint">1-65535</string>
 </resources>

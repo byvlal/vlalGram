@@ -38,7 +38,8 @@ class ChatStylePreviewCell(context: Context) : View(context) {
         val radius = AndroidUtilities.dp(14f).toFloat()
 
         if (maskHeader) {
-            paint.color = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, null) and 0x22FFFFFF.toInt()
+            val base = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, null)
+            paint.color = Color.argb(34, Color.red(base), Color.green(base), Color.blue(base))
             rect.set(padding, padding, width - padding, padding + AndroidUtilities.dp(22f))
             canvas.drawRoundRect(rect, radius, radius, paint)
         }

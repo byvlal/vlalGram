@@ -31,6 +31,12 @@ import com.exteragram.messenger.preferences.appearance.AppNavigationPreferencesA
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity;
 import com.exteragram.messenger.preferences.chats.InlineResultsPreferencesActivity;
 import com.exteragram.messenger.preferences.chats.SwipeActionsPreferencesActivity;
+import com.exteragram.messenger.vlalgram.ArchivePreferencesActivity;
+import com.exteragram.messenger.vlalgram.ChatListStylePreferencesActivity;
+import com.exteragram.messenger.vlalgram.ChatStylePickerActivity;
+import com.exteragram.messenger.vlalgram.CleanShotPreferencesActivity;
+import com.exteragram.messenger.vlalgram.PillPreferencesActivity;
+import com.exteragram.messenger.vlalgram.VoiceFxPreferencesActivity;
 import com.exteragram.messenger.utils.text.LocaleUtils;
 
 import org.telegram.messenger.AndroidUtilities;
@@ -71,7 +77,13 @@ public class SettingsRegistry {
             Map.entry(PillStackPreferencesActivity.class, R.drawable.outline_header_search),
             Map.entry(FeedChannelsActivity.class, R.drawable.ic_feed),
             Map.entry(SwipeActionsPreferencesActivity.class, R.drawable.menu_reply),
-            Map.entry(InlineResultsPreferencesActivity.class, R.drawable.msg_calculator)
+            Map.entry(InlineResultsPreferencesActivity.class, R.drawable.msg_calculator),
+            Map.entry(CleanShotPreferencesActivity.class, R.drawable.msg_camera),
+            Map.entry(ArchivePreferencesActivity.class, R.drawable.msg_archive),
+            Map.entry(PillPreferencesActivity.class, R.drawable.msg_channel),
+            Map.entry(VoiceFxPreferencesActivity.class, R.drawable.msg_media),
+            Map.entry(ChatStylePickerActivity.class, R.drawable.msg_theme),
+            Map.entry(ChatListStylePreferencesActivity.class, R.drawable.msg_list)
     );
 
     public static List<String> newFeatures = List.of(

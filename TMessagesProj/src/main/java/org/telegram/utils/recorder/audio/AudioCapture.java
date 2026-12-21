@@ -9,6 +9,9 @@ import android.os.Process;
 import android.os.SystemClock;
 
 import androidx.annotation.NonNull;
+
+import com.exteragram.messenger.vlalgram.VoiceFxConfig;
+import com.exteragram.messenger.vlalgram.voice.VoiceFxProcessor;
 import androidx.annotation.Nullable;
 
 import java.io.File;
@@ -74,6 +77,7 @@ final class AudioCapture {
     private final ByteBuffer frameBuffer = ByteBuffer.allocateDirect(FRAME_BYTES)
             .order(ByteOrder.nativeOrder());
     private AudioRecorderNative encoder;
+    private VoiceFxProcessor voiceFxProcessor;
     private AudioNoiseSuppressor noiseSuppressor;
     private Exception encoderFailure;
     private boolean encodingFinished;
@@ -327,6 +331,17 @@ final class AudioCapture {
                         + nsToMs(noiseProcessingTotalNs / noiseProcessingCount)
                         + ", maxMs=" + nsToMs(noiseProcessingMaxNs));
             }
+            frameBuffer.position(0);
+            frameBuffer.limit(byteCount);
+        }
+        int voiceEffect = VoiceFxConfig.getEffect();
+        if (voiceEffect != VoiceFxConfig.EFFECT_NONE) {
+            if (voiceFxProcessor == null) {
+                voiceFxProcessor = new VoiceFxProcessor(SAMPLE_RATE);
+                voiceFxProcessor.configure(voiceEffect, VoiceFxConfig.getPitch(), VoiceFxConfig.getFormant(),
+                        VoiceFxConfig.getEchoMix(), VoiceFxConfig.getEchoDelay(), VoiceFxConfig.getDistortion());
+            }
+            voiceFxProcessor.process(frameBuffer, byteCount);
             frameBuffer.position(0);
             frameBuffer.limit(byteCount);
         }

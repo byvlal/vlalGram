@@ -470,6 +470,12 @@
             android:foregroundServiceType="dataSync"
         />
         <service
+            android:name="com.exteragram.messenger.vlalgram.pill.PillOverlayService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="dataSync"
+        />
+        <service
             android:name=".LocationSharingService"
             android:enabled="true"
             android:exported="true"

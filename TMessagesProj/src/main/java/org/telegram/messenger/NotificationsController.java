@@ -81,6 +81,8 @@ import org.telegram.tgnet.TLRPC;
 import org.telegram.tgnet.tl.TL_account;
 import org.telegram.tgnet.tl.TL_keyboard;
 import org.telegram.ui.ActionBar.Theme;
+import com.exteragram.messenger.vlalgram.PillConfig;
+import com.exteragram.messenger.vlalgram.pill.PillOverlayService;
 import org.telegram.ui.BubbleActivity;
 import org.telegram.ui.Components.AvatarDrawable;
 import org.telegram.ui.Components.Forum.ForumUtilities;
@@ -1092,12 +1094,38 @@ public class NotificationsController extends BaseController implements Notificat
         });
     }
 
+    private void showPillForNewMessages(ArrayList<MessageObject> messageObjects) {
+        try {
+            if (!PillConfig.isEnabled() || messageObjects == null) {
+                return;
+            }
+            for (int i = messageObjects.size() - 1; i >= 0; --i) {
+                MessageObject messageObject = messageObjects.get(i);
+                if (messageObject == null || messageObject.messageOwner == null || messageObject.isOutOwner()) {
+                    continue;
+                }
+                long dialogId = messageObject.getDialogId();
+                if (dialogId == 0) {
+                    continue;
+                }
+                String title = MessagesController.getInstance(currentAccount).getPeerName(dialogId);
+                CharSequence text = messageObject.messageText;
+                PillOverlayService.showMessage(ApplicationLoader.applicationContext, currentAccount, dialogId,
+                        title == null ? "" : title, text == null ? "" : text.toString());
+                break;
+            }
+        } catch (Throwable e) {
+            FileLog.e(e);
+        }
+    }
+
     public void processNewMessages(ArrayList<MessageObject> messageObjects, boolean isLast, boolean isFcm, CountDownLatch countDownLatch) {
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("NotificationsController: processNewMessages msgs.size()=" + (messageObjects == null ? "null" : messageObjects.size()) + " isLast=" + isLast + " isFcm=" + isFcm + ")");
         }
 
         if (messageObjects != null) {
+            showPillForNewMessages(messageObjects);
             for (int i = 0; i < messageObjects.size(); ++i) {
                 final MessageObject messageObject = messageObjects.get(i);
                 if (messageObject != null && messageObject.messageOwner != null&& !messageObject.isOutOwner() && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall) {

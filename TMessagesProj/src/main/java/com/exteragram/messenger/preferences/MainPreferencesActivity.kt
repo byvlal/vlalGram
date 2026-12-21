@@ -22,8 +22,19 @@ import com.exteragram.messenger.plugins.ui.PluginsActivity
 import com.exteragram.messenger.preferences.appearance.AppearancePreferencesActivity
 import com.exteragram.messenger.preferences.chats.ChatsPreferencesActivity
 import com.exteragram.messenger.preferences.components.CommunityCardCell
-import com.exteragram.messenger.preferences.components.HeaderSettingsCell
 import com.exteragram.messenger.useSystemIconShape
+import com.exteragram.messenger.vlalgram.ArchivePreferencesActivity
+import com.exteragram.messenger.vlalgram.ChatListStylePreferencesActivity
+import com.exteragram.messenger.vlalgram.ChatStylePickerActivity
+import com.exteragram.messenger.vlalgram.CleanShotPreferencesActivity
+import com.exteragram.messenger.vlalgram.GhostPreferencesActivity
+import com.exteragram.messenger.vlalgram.PillPreferencesActivity
+import com.exteragram.messenger.vlalgram.SignaturePreferencesActivity
+import com.exteragram.messenger.vlalgram.VlalBotPreferencesActivity
+import com.exteragram.messenger.vlalgram.VlalBrandHeaderCell
+import com.exteragram.messenger.vlalgram.VlalRootKeepAlive
+import com.exteragram.messenger.vlalgram.VlalRootPreferencesActivity
+import com.exteragram.messenger.vlalgram.VoiceFxPreferencesActivity
 import com.exteragram.messenger.utils.addIf
 import com.exteragram.messenger.utils.system.VibratorUtils
 import org.telegram.messenger.AndroidUtilities
@@ -55,12 +66,22 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         FORUM,
         CROWDIN,
         COMMUNITY,
-        SOURCE_CODE;
+        SOURCE_CODE,
+        VLA_CLEAN_SHOTS,
+        VLA_ARCHIVE_FOLDERS,
+        VLA_PILL,
+        VLA_VOICE_FX,
+        VLA_CHAT_STYLE,
+        VLA_CHAT_LIST,
+        VLA_BOT,
+        VLA_SIGNATURE,
+        VLA_GHOST,
+        VLA_ROOT;
 
         val id: Int = ordinal + 1
     }
 
-    private lateinit var headerSettingsCell: HeaderSettingsCell
+    private lateinit var headerSettingsCell: VlalBrandHeaderCell
     private var communityRequested = false
 
     override fun getTitle(): String = getString(R.string.Preferences)
@@ -77,7 +98,7 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
     }
 
     override fun createView(context: Context): View {
-        headerSettingsCell = HeaderSettingsCell(context)
+        headerSettingsCell = VlalBrandHeaderCell(context)
         fragmentView = super.createView(context)
         if (parentLayout?.isRightLayout == true) actionBar.setBackButtonImage(R.drawable.ic_ab_close)
         requestCommunity()
@@ -93,6 +114,21 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
         items.add(uButton(PreferenceItem.CHATS_CATEGORY, getString(R.string.SearchAllChatsShort), R.drawable.msg_discussion, linkAlias = "chats"))
         items.addIf(PluginsController.isPluginEngineSupported(), uButton(PreferenceItem.PLUGINS_CATEGORY, getString(R.string.Plugins), R.drawable.msg_plugins, linkAlias = "plugins"))
         items.add(uButton(PreferenceItem.OTHER_CATEGORY, getString(R.string.LocalOther), R.drawable.msg_fave, linkAlias = "other"))
+        items.add(UItem.asShadow())
+
+        items.add(UItem.asHeader(getString(R.string.VlalSectionTitle)))
+        items.add(uButton(PreferenceItem.VLA_CLEAN_SHOTS, getString(R.string.VlalCategoryCleanShots), R.drawable.msg_camera, linkAlias = "vlalCleanShots"))
+        items.add(uButton(PreferenceItem.VLA_ARCHIVE_FOLDERS, getString(R.string.VlalCategoryArchive), R.drawable.msg_archive, linkAlias = "vlalArchiveFolders"))
+        items.add(uButton(PreferenceItem.VLA_PILL, getString(R.string.VlalCategoryPill), R.drawable.msg_channel, linkAlias = "vlalPill"))
+        items.add(uButton(PreferenceItem.VLA_VOICE_FX, getString(R.string.VlalCategoryVoice), R.drawable.msg_media, linkAlias = "vlalVoiceFx"))
+        items.add(uButton(PreferenceItem.VLA_CHAT_STYLE, getString(R.string.VlalCategoryChatStyle), R.drawable.msg_theme, linkAlias = "vlalChatStyle"))
+        items.add(uButton(PreferenceItem.VLA_CHAT_LIST, getString(R.string.VlalCategoryChatList), R.drawable.msg_list, linkAlias = "vlalChatList"))
+        items.add(uButton(PreferenceItem.VLA_BOT, getString(R.string.VlalBotTitle), R.drawable.msg_bot, subtext = getString(R.string.VlalBotInfo), linkAlias = "vlalbot"))
+        items.add(uButton(PreferenceItem.VLA_SIGNATURE, getString(R.string.VlalPreferencesSignature), R.drawable.msg_edit, subtext = getString(R.string.VlalPreferencesInfo), linkAlias = "signature"))
+        items.add(uButton(PreferenceItem.VLA_GHOST, getString(R.string.VlalGhostTitle), R.drawable.msg_secret, subtext = getString(R.string.VlalGhostInfo), linkAlias = "ghost"))
+        items.add(uButton(PreferenceItem.VLA_ROOT, getString(R.string.VlalRootTitle), R.drawable.msg_permissions, subtext = if (VlalRootKeepAlive.isEnabled())
+            (if (VlalRootKeepAlive.isRootGranted()) getString(R.string.VlalRootActive) else getString(R.string.VlalRootWaiting))
+        else getString(R.string.VlalRootInfo), linkAlias = "rootkeepalive"))
         items.add(UItem.asShadow())
 
         items.add(UItem.asHeader(getString(R.string.Links)))
@@ -134,6 +170,16 @@ class MainPreferencesActivity : BasePreferencesActivity(), NotificationCenter.No
             }
             PreferenceItem.CROWDIN -> Browser.openUrl(parentActivity, "https://crowdin.com/project/exteralocales")
             PreferenceItem.SOURCE_CODE -> Browser.openUrl(parentActivity, "https://github.com/exteraSquad/exteraGram")
+            PreferenceItem.VLA_CLEAN_SHOTS -> presentFragment(CleanShotPreferencesActivity())
+            PreferenceItem.VLA_ARCHIVE_FOLDERS -> presentFragment(ArchivePreferencesActivity())
+            PreferenceItem.VLA_PILL -> presentFragment(PillPreferencesActivity())
+            PreferenceItem.VLA_VOICE_FX -> presentFragment(VoiceFxPreferencesActivity())
+            PreferenceItem.VLA_CHAT_STYLE -> presentFragment(ChatStylePickerActivity())
+            PreferenceItem.VLA_CHAT_LIST -> presentFragment(ChatListStylePreferencesActivity())
+            PreferenceItem.VLA_BOT -> presentFragment(VlalBotPreferencesActivity())
+            PreferenceItem.VLA_SIGNATURE -> presentFragment(SignaturePreferencesActivity())
+            PreferenceItem.VLA_GHOST -> presentFragment(GhostPreferencesActivity())
+            PreferenceItem.VLA_ROOT -> presentFragment(VlalRootPreferencesActivity())
         }
     }
 

@@ -24,6 +24,8 @@ import android.view.View;
 
 import androidx.annotation.RequiresApi;
 
+import com.exteragram.messenger.vlalgram.CleanShotConfig;
+
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.MessageObject;
 import org.telegram.messenger.R;
@@ -104,6 +106,12 @@ public final class ChatScreenshotExportBridge {
         }
         SparseArray<MessageObject>[] snapshot = collectVisible(chat);
         if (snapshot == null) {
+            return;
+        }
+        if (CleanShotConfig.isAutoClean()) {
+            if (chat.getParentActivity() != null && chat.getFragmentView() != null && chat.getParentLayout() != null) {
+                MessageExport.open(chat, snapshot);
+            }
             return;
         }
         Bulletin.TwoLineLottieLayout layout = new Bulletin.TwoLineLottieLayout(chat.getParentActivity(), chat.getResourceProvider());

@@ -126,6 +126,9 @@ import org.telegram.messenger.BuildVars;
 import org.telegram.messenger.ChatObject;
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.DialogObject;
+import com.exteragram.messenger.vlalgram.ChatListStyleConfig;
+import com.exteragram.messenger.vlalgram.ArchiveFolderStore;
+import com.exteragram.messenger.vlalgram.ArchiveFoldersActivity;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
@@ -529,6 +532,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     private boolean downloadsItemVisible;
     public ActionBarMenuItem searchItem;
     private ActionBarMenuItem optionsItem;
+    private ActionBarMenuItem archiveFoldersMenuItem;
+    private String archiveFolderFilterId;
+    private HashSet<Long> archiveFilterChatIds;
+    private static final int ARCHIVE_FOLDERS_MENU_ID = 302;
     private ActionBarMenuItem speedItem;
     public static boolean switchingTheme;
     private ActionBarMenuItem doneItem;
@@ -3647,6 +3654,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             });
         }
 
+        int menuFolderId = arguments != null ? arguments.getInt("folderId", 0) : 0;
+        if (initialDialogsType == DIALOGS_TYPE_DEFAULT && menuFolderId == 1 && ArchiveFolderStore.isEnabled()) {
+            archiveFoldersMenuItem = menu.addItem(ARCHIVE_FOLDERS_MENU_ID, R.drawable.msg_archive);
+            archiveFoldersMenuItem.setContentDescription(LocaleController.getString(R.string.VlalArchiveTitle));
+            archiveFoldersMenuItem.setOnClickListener(v -> showArchiveFoldersDialog());
+        }
+
         updateDrawerButton();
 
         searchItem.setSearchFieldHint(getString(R.string.Search));
@@ -4568,6 +4582,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             };
             viewPage.layoutManager.setOrientation(LinearLayoutManager.VERTICAL);
             viewPage.listView.setLayoutManager(viewPage.layoutManager);
+            if (initialDialogsType == DIALOGS_TYPE_DEFAULT && ChatListStyleConfig.getMode() == ChatListStyleConfig.MODE_GRID) {
+                androidx.recyclerview.widget.GridLayoutManager gridLayoutManager =
+                        new androidx.recyclerview.widget.GridLayoutManager(context, 2);
+                gridLayoutManager.setOrientation(androidx.recyclerview.widget.LinearLayoutManager.VERTICAL);
+                viewPage.layoutManager = gridLayoutManager;
+                viewPage.listView.setLayoutManager(gridLayoutManager);
+            }
             viewPage.listView.setVerticalScrollbarPosition(LocaleController.isRTL ? RecyclerListView.SCROLLBAR_POSITION_LEFT : RecyclerListView.SCROLLBAR_POSITION_RIGHT);
             viewPage.addView(viewPage.listView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
             viewPage.listView.setOnItemClickListener((view, position, x, y) -> {
@@ -11480,7 +11501,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
         MessagesController messagesController = AccountInstance.getInstance(currentAccount).getMessagesController();
         if (dialogsType == DIALOGS_TYPE_DEFAULT) {
-            return messagesController.getDialogs(folderId);
+            ArrayList<TLRPC.Dialog> dialogs = messagesController.getDialogs(folderId);
+            if (folderId == 1 && ArchiveFolderStore.isEnabled() && archiveFolderFilterId != null && archiveFilterChatIds != null) {
+                ArrayList<TLRPC.Dialog> filtered = new ArrayList<>();
+                for (int i = 0; i < dialogs.size(); i++) {
+                    TLRPC.Dialog dialog = dialogs.get(i);
+                    if (dialog != null && !DialogObject.isFolderDialogId(dialog.id) && archiveFilterChatIds.contains(dialog.id)) {
+                        filtered.add(dialog);
+                    }
+                }
+                return filtered;
+            }
+            return dialogs;
         } else if (dialogsType == DIALOGS_TYPE_WIDGET || dialogsType == DIALOGS_TYPE_IMPORT_HISTORY) {
             return messagesController.dialogsServerOnly;
         } else if (dialogsType == DIALOGS_TYPE_ADD_USERS_TO) {
@@ -13927,6 +13959,52 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         DialogsActivity dialogsActivity = new DialogsActivity(args);
         dialogsActivity.setDelegate(delegate);
         presentFragment(dialogsActivity, onlySelect);
+    }
+
+    private void showArchiveFoldersDialog() {
+        if (getParentActivity() == null) {
+            return;
+        }
+        ArrayList<ArchiveFolderStore.Folder> folders = ArchiveFolderStore.getFolders(currentAccount);
+        final ArrayList<String> ids = new ArrayList<>();
+        final ArrayList<String> labels = new ArrayList<>();
+        ids.add(null);
+        labels.add(LocaleController.getString(R.string.VlalArchiveAll));
+        for (ArchiveFolderStore.Folder folder : folders) {
+            ids.add(folder.id);
+            String prefix = folder.parentId == null || folder.parentId.isEmpty() ? "" : "↳ ";
+            labels.add(prefix + (folder.name.isEmpty() ? "—" : folder.name));
+        }
+        ids.add("");
+        labels.add(LocaleController.getString(R.string.VlalArchiveManage));
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity(), getResourceProvider());
+        builder.setTitle(LocaleController.getString(R.string.VlalArchiveTitle));
+        builder.setItems(labels.toArray(new CharSequence[0]), (dialog, which) -> {
+            String chosen = ids.get(which);
+            if ("".equals(chosen)) {
+                presentFragment(new ArchiveFoldersActivity());
+                return;
+            }
+            setArchiveFolderFilter(chosen);
+        });
+        builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
+        builder.show();
+    }
+
+    private void setArchiveFolderFilter(String folderId) {
+        archiveFolderFilterId = folderId;
+        if (folderId == null) {
+            archiveFilterChatIds = null;
+        } else {
+            archiveFilterChatIds = new HashSet<>(ArchiveFolderStore.getFolderChats(currentAccount, folderId));
+        }
+        if (viewPages != null) {
+            for (int i = 0; i < viewPages.length; i++) {
+                if (viewPages[i] != null) {
+                    viewPages[i].updateList(true);
+                }
+            }
+        }
     }
 
     private void showItemOptions() {

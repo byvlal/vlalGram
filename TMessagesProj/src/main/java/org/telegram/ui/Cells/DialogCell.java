@@ -71,6 +71,8 @@ import org.telegram.messenger.DownloadController;
 import org.telegram.messenger.Emoji;
 import org.telegram.messenger.FileLoader;
 import org.telegram.messenger.FileLog;
+import com.exteragram.messenger.vlalgram.ChatListStyleConfig;
+import com.exteragram.messenger.vlalgram.ChatStyleConfig;
 import org.telegram.messenger.ImageLocation;
 import org.telegram.messenger.ImageReceiver;
 import org.telegram.messenger.LiteMode;
@@ -632,6 +634,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private int buttonLeft;
     private int typingLeft;
     private StaticLayout messageLayout;
+    private int vlalListMode = ChatListStyleConfig.MODE_DEFAULT;
+    private int vlalBadgeStyle = ChatListStyleConfig.BADGE_DEFAULT;
+    private boolean vlalShowPreview = true;
+    private boolean vlalHideDividers = false;
+    private int vlalAccentColor = 0;
+    private String vlalSectionLabel;
+    private final android.graphics.Path vlalCardPath = new android.graphics.Path();
+    private final Paint vlalBadgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint vlalSectionPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private StaticLayout typingLayout;
 
     private int buttonTop;
@@ -1055,6 +1066,35 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     @Override
+    public void setVlalListStyle(int mode, int badgeStyle, boolean showPreview, boolean hideDividers, int accentColor) {
+        if (vlalListMode != mode || vlalBadgeStyle != badgeStyle || vlalShowPreview != showPreview
+                || vlalHideDividers != hideDividers || vlalAccentColor != accentColor) {
+            vlalListMode = mode;
+            vlalBadgeStyle = badgeStyle;
+            vlalShowPreview = showPreview;
+            vlalHideDividers = hideDividers;
+            vlalAccentColor = accentColor;
+            requestLayout();
+            invalidate();
+        }
+        if (hideDividers) {
+            useSeparator = false;
+        }
+    }
+
+    public void setVlalSection(String label) {
+        if (label == null ? vlalSectionLabel != null : !label.equals(vlalSectionLabel)) {
+            vlalSectionLabel = label;
+            requestLayout();
+            invalidate();
+        }
+    }
+
+    private boolean vlalHideText() {
+        return vlalListMode == ChatListStyleConfig.MODE_AVATARS;
+    }
+
+    @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
         if (emojiStatusView != null) {
             emojiStatusView.measure(
@@ -1079,7 +1119,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             checkTwoLinesForName();
         }
 
-        setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), computeHeight());
+        int vlalWidth = MeasureSpec.getSize(widthMeasureSpec);
+        int vlalHeight = vlalListMode == ChatListStyleConfig.MODE_GRID ? vlalWidth : computeHeight();
+        setMeasuredDimension(vlalWidth, vlalHeight);
         topClip = 0;
         bottomClip = getMeasuredHeight();
     }
@@ -1101,6 +1143,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     private int getCollapsedHeight() {
+        if (vlalListMode == ChatListStyleConfig.MODE_COMPACT) {
+            return dp(58) + (useSeparator && !vlalHideDividers ? 1 : 0);
+        }
+        if (vlalListMode == ChatListStyleConfig.MODE_AVATARS) {
+            return dp(64) + (useSeparator && !vlalHideDividers ? 1 : 0);
+        }
         int height = dp(useForceThreeLines || SharedConfig.useThreeLinesLayout ? heightThreeLines : heightDefault);
         if (useSeparator || true) {
             height += 1;
@@ -1110,6 +1158,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
         if (hasTags() && (!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell())) {
             height += dp(isForumCell() ? addForumHeightForTags : addHeightForTags);
+        }
+        if (vlalSectionLabel != null && !vlalSectionLabel.isEmpty()) {
+            height += dp(22);
         }
         return height;
     }
@@ -2429,6 +2480,12 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 if (nameString != null && nameString.length() == 0) {
                     nameString = getString(R.string.HiddenName);
                 }
+            }
+        }
+        if (currentDialogId != 0) {
+            String vlalAlias = ChatStyleConfig.getAlias(currentDialogId);
+            if (vlalAlias != null) {
+                nameString = AndroidUtilities.escape(vlalAlias);
             }
         }
         int timeWidth;
@@ -4074,7 +4131,30 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
 
     @SuppressLint("DrawAllocation")
     @Override
+    @Override
     protected void onDraw(Canvas canvas) {
+        if (vlalListMode == ChatListStyleConfig.MODE_CARDS) {
+            float inset = dp(4);
+            float radius = dp(14);
+            vlalCardPath.reset();
+            vlalCardPath.addRoundRect(inset, inset, getMeasuredWidth() - inset, getMeasuredHeight() - inset, radius, radius, android.graphics.Path.Direction.CW);
+            canvas.save();
+            canvas.clipPath(vlalCardPath);
+            canvas.drawColor(Theme.getColor(Theme.key_chats_archiveBackground, resourcesProvider));
+            onDrawContent(canvas);
+            canvas.restore();
+            return;
+        }
+        onDrawContent(canvas);
+        if (vlalSectionLabel != null && !vlalSectionLabel.isEmpty()) {
+            vlalSectionPaint.setColor(vlalAccentColor != 0 ? vlalAccentColor : Theme.getColor(Theme.key_chats_name, resourcesProvider));
+            vlalSectionPaint.setTextSize(dp(13));
+            vlalSectionPaint.setTypeface(AndroidUtilities.bold());
+            canvas.drawText(vlalSectionLabel, dp(16), dp(16), vlalSectionPaint);
+        }
+    }
+
+    private void onDrawContent(Canvas canvas) {
         if (currentDialogId == 0 && customDialog == null) {
             return;
         }
@@ -4394,7 +4474,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
             if ((!(useForceThreeLines || SharedConfig.useThreeLinesLayout) || isForumCell()) && hasTags()) {
                 nameTop -= dp(isForumCell() ? 8 : 9);
             }
-            if (nameLayout != null) {
+            if (nameLayout != null && !vlalHideText()) {
                 if (nameLayoutEllipsizeByGradient && !nameLayoutFits) {
                     if (nameLayoutEllipsizeLeft && fadePaint == null) {
                         fadePaint = new Paint();
@@ -4417,6 +4497,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                     Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_secretName, resourcesProvider));
                 } else {
                     Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_name, resourcesProvider));
+                }
+                if (vlalAccentColor != 0 && currentDialogFolderId == 0 && !vlalHideText()) {
+                    Theme.dialogs_namePaint[paintIndex].setColor(Theme.dialogs_namePaint[paintIndex].linkColor = vlalAccentColor);
                 }
                 canvas.save();
                 canvas.translate(nameLeft + nameLayoutTranslateX, nameTop);
@@ -4492,7 +4575,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 Theme.dialogs_lock2Drawable.draw(canvas);
             }
 
-            if (messageNameLayout != null && !isForumCell()) {
+            if (messageNameLayout != null && !isForumCell() && !vlalHideText()) {
                 if (currentDialogFolderId != 0) {
                     Theme.dialogs_messageNamePaint.setColor(Theme.dialogs_messageNamePaint.linkColor = Theme.getColor(Theme.key_chats_nameMessageArchived_threeLines, resourcesProvider));
                 } else if (draftMessage != null) {
@@ -4511,7 +4594,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                 canvas.restore();
             }
 
-            if (messageLayout != null) {
+            if (messageLayout != null && vlalShowPreview && !vlalHideText()) {
                 if (currentDialogFolderId != 0) {
                     if (chat != null) {
                         Theme.dialogs_messagePaint[paintIndex].setColor(Theme.dialogs_messagePaint[paintIndex].linkColor = Theme.getColor(Theme.key_chats_nameMessageArchived, resourcesProvider));
@@ -5555,6 +5638,15 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     }
 
     private void drawCounter(Canvas canvas, boolean drawCounterMuted, int countTop, int countLeftLocal, int countLeftOld, float globalScale, boolean outline) {
+        if (vlalBadgeStyle == ChatListStyleConfig.BADGE_DOT && (drawCount || drawMention || markUnread)) {
+            vlalBadgePaint.setColor(vlalAccentColor != 0 ? vlalAccentColor
+                    : Theme.getColor(drawCounterMuted || currentDialogFolderId != 0 ? Theme.key_chats_unreadCounterMuted : Theme.key_chats_unreadCounter, resourcesProvider));
+            canvas.drawCircle(countLeftLocal + dp(BADGE_SIZE) / 2f, countTop + dp(BADGE_SIZE) / 2f, dp(5), vlalBadgePaint);
+            return;
+        }
+        if (vlalBadgeStyle == ChatListStyleConfig.BADGE_OUTLINE) {
+            outline = true;
+        }
         final boolean drawBubble = isForumCell() || isFolderCell();
         if (drawCount && drawCount2 || countChangeProgress != 1f) {
             final float progressFinal = (unreadCount == 0 && !markUnread) ? 1f - countChangeProgress : countChangeProgress;

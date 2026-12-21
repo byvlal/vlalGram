@@ -149,6 +149,10 @@ import com.exteragram.messenger.feed.ui.FeedEmptyState;
 import com.exteragram.messenger.messageexport.ChatScreenshotExportBridge;
 import com.exteragram.messenger.messageexport.MessageExport;
 import com.exteragram.messenger.messageexport.ui.MessageExportSheet;
+import com.exteragram.messenger.vlalgram.clean.CleanChatController;
+import com.exteragram.messenger.vlalgram.ChatStylePreferencesActivity;
+import com.exteragram.messenger.vlalgram.ChatStyleConfig;
+import com.exteragram.messenger.vlalgram.VoiceFxPreferencesActivity;
 import com.exteragram.messenger.utils.chats.MessageEmojiPacks;
 import com.exteragram.messenger.utils.chats.WidePosts;
 import com.exteragram.messenger.ai.AiController;
@@ -520,6 +524,7 @@ public class ChatActivity extends BaseFragment implements
 
     private ChatActivityFadeView chatActivityFadeView;
     protected ChatActivityEnterView chatActivityEnterView;
+    private CleanChatController cleanChatController;
     private ChatActivityEnterTopView chatActivityEnterTopView;
     private ChatReplyContainer replyLayout;
     private int chatActivityEnterViewAnimateFromTop;
@@ -1903,6 +1908,9 @@ public class ChatActivity extends BaseFragment implements
     private final static int forward = 11;
     private final static int forward_noquote = 96;
     private final static int export_image = 97;
+    private final static int clean_shot_mode = 300;
+    private final static int chat_style_menu = 301;
+    private final static int voice_fx_menu = 303;
     private final static int delete = 12;
     private final static int chat_enc_timer = 13;
     private final static int chat_menu_attach = 14;
@@ -3706,6 +3714,10 @@ public class ChatActivity extends BaseFragment implements
             viewPositionWatcher.shutdown();
             viewPositionWatcher = null;
         }
+        if (cleanChatController != null) {
+            cleanChatController.onDestroy();
+            cleanChatController = null;
+        }
         super.onFragmentDestroy();
         if (messageMetricsView != null) {
             messageMetricsView.finish();
@@ -4186,6 +4198,14 @@ public class ChatActivity extends BaseFragment implements
                         getMessagesController().getTopicsController().toggleViewForumAsMessages(-dialog_id, false);
                         TopicsFragment.prepareToSwitchAnimation(ChatActivity.this);
                     }
+                } else if (id == clean_shot_mode) {
+                    if (cleanChatController != null) {
+                        cleanChatController.toggle();
+                    }
+                } else if (id == chat_style_menu) {
+                    presentFragment(ChatStylePreferencesActivity.create(dialog_id));
+                } else if (id == voice_fx_menu) {
+                    presentFragment(new VoiceFxPreferencesActivity());
                 } else if (id == copy) {
                     SpannableStringBuilder str = new SpannableStringBuilder();
                     long previousUid = 0;
@@ -4959,6 +4979,11 @@ public class ChatActivity extends BaseFragment implements
             closeTopicItem.setVisibility(currentChat != null && ChatObject.canManageTopic(currentAccount, currentChat, forumTopic) && forumTopic != null && !forumTopic.closed ? View.VISIBLE : View.GONE);
         }
 
+        if (headerItem != null && !inPreviewMode) {
+            headerItem.lazilyAddSubItem(clean_shot_mode, R.drawable.msg_camera, LocaleController.getString(R.string.VlalCleanPresMode));
+            headerItem.lazilyAddSubItem(chat_style_menu, R.drawable.msg_theme, LocaleController.getString(R.string.VlalChatStyleMenu));
+            headerItem.lazilyAddSubItem(voice_fx_menu, R.drawable.msg_media, LocaleController.getString(R.string.VlalVoiceTitle));
+        }
         chatMenuContextData = MenuContextBuilder.from(ChatActivity.this)
                 .withChat(currentChat)
                 .withEncryptedChat(currentEncryptedChat)
@@ -9481,6 +9506,13 @@ public class ChatActivity extends BaseFragment implements
                 }
             });
         }
+
+        if (cleanChatController != null) {
+            cleanChatController.onDestroy();
+        }
+        cleanChatController = new CleanChatController(ChatActivity.this, contentView);
+        contentView.addView(cleanChatController.getOverlayView(), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT));
+        cleanChatController.setActive(false);
 
         return fragmentView;
     }
@@ -21273,6 +21305,12 @@ public class ChatActivity extends BaseFragment implements
                 avatarContainer.setTitle(AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(UserObject.getUserName(currentUser))), currentUser.scam, currentUser.fake, currentUser.verified, getMessagesController().isPremiumUser(currentUser), BadgesController.INSTANCE.getBadge(currentUser), !MessagesController.isSupportUser(currentUser) ? currentUser.emoji_status : null, animated);
             }
         }
+        String vlalAlias = ChatStyleConfig.getAlias(dialog_id);
+        if (vlalAlias != null) {
+            avatarContainer.setTitle(vlalAlias);
+        }
+        ChatStyleConfig.Style vlalStyle = ChatStyleConfig.getStyle(dialog_id);
+        avatarContainer.setAlpha(vlalStyle.maskHeader ? 0f : 1f);
         setParentActivityTitle(avatarContainer.getTitleTextView().getText());
         updateTitleIcons();
     }
@@ -46967,7 +47005,34 @@ public class ChatActivity extends BaseFragment implements
         }
 
         @Override
+
+        private int vlalStyleColor(int key) {
+            ChatStyleConfig.Style style = ChatStyleConfig.getStyle(dialog_id);
+            if (style.isEmpty()) {
+                return 0;
+            }
+            int accent = ChatStyleConfig.getThemedAccent(dialog_id);
+            if (accent != 0 && (key == Theme.key_chat_messagePanelSend || key == Theme.key_chat_serviceLink
+                    || key == Theme.key_chat_replyPanelName || key == Theme.key_chat_linkSelectBackground)) {
+                return accent;
+            }
+            int bubble = ChatStyleConfig.getBubbleColor(style.bubble);
+            if (bubble != 0 && (key == Theme.key_chat_outBubble || key == Theme.key_chat_outBubbleSelected
+                    || key == Theme.key_chat_outBubbleGradient1 || key == Theme.key_chat_outBubbleGradient2
+                    || key == Theme.key_chat_outBubbleGradient3)) {
+                return bubble;
+            }
+            if (bubble != 0 && key == Theme.key_chat_messageTextOut) {
+                return 0xFFFFFFFF;
+            }
+            return 0;
+        }
+
         public int getColor(int key) {
+            int vlalColor = vlalStyleColor(key);
+            if (vlalColor != 0) {
+                return vlalColor;
+            }
             if (animatingColors != null) {
                 int index = animatingColors.indexOfKey(key);
                 if (index >= 0) {

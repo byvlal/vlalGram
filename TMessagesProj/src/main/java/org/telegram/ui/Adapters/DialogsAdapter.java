@@ -42,6 +42,7 @@ import org.telegram.messenger.DialogObject;
 import org.telegram.messenger.FileLog;
 import org.telegram.messenger.LocaleController;
 import org.telegram.messenger.MessagesController;
+import com.exteragram.messenger.vlalgram.ChatListStyleConfig;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.UserConfig;
@@ -685,6 +686,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     dialogCell2.insideCommunityList = true;
                     dialogCell2.insideCommunityListNoDialog = true;
                 }
+                dialogCell2.setVlalListStyle(ChatListStyleConfig.getMode(), ChatListStyleConfig.getBadgeStyle(),
+                        ChatListStyleConfig.isShowPreview(), ChatListStyleConfig.isHideDividers(), ChatListStyleConfig.getAccentColor());
                 view = dialogCell2;
                 break;
             case VIEW_TYPE_FORWARD_TO_STORIES_CELL:
@@ -707,6 +710,8 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     if (communityId != 0) {
                         dialogCell.insideCommunityList = true;
                     }
+                    dialogCell.setVlalListStyle(ChatListStyleConfig.getMode(), ChatListStyleConfig.getBadgeStyle(),
+                            ChatListStyleConfig.isShowPreview(), ChatListStyleConfig.isHideDividers(), ChatListStyleConfig.getAccentColor());
                     view = dialogCell;
                 }
                 if (dialogsType == DialogsActivity.DIALOGS_TYPE_BOT_REQUEST_PEER) {
@@ -1029,8 +1034,20 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
                     cell.setChecked(selectedDialogs.contains(cell.getDialogId()), oldDialogId == cell.getDialogId());
                 } else {
                     DialogCell cell = (DialogCell) holder.itemView;
+                    cell.setVlalListStyle(ChatListStyleConfig.getMode(), ChatListStyleConfig.getBadgeStyle(),
+                            ChatListStyleConfig.isShowPreview(), ChatListStyleConfig.isHideDividers(), ChatListStyleConfig.getAccentColor());
                     cell.isHiddenInCommunity = communityId != 0 && ChatObject.isHiddenInCommunity(currentAccount, dialog.id);
                     cell.useSeparator = false; // nextDialog != null;
+                    if (ChatListStyleConfig.isSectionHeaders()) {
+                        String currentTitle = MessagesController.getInstance(currentAccount).getPeerName(dialog.id);
+                        String previousTitle = null;
+                        if (i > 0 && getItem(i - 1) instanceof TLRPC.Dialog) {
+                            previousTitle = MessagesController.getInstance(currentAccount).getPeerName(((TLRPC.Dialog) getItem(i - 1)).id);
+                        }
+                        cell.setVlalSection(vlalSectionLetter(currentTitle, previousTitle));
+                    } else {
+                        cell.setVlalSection(null);
+                    }
                     cell.fullSeparator = false; // dialog.pinned && nextDialog != null && !nextDialog.pinned;
                     if (dialogsType == DialogsActivity.DIALOGS_TYPE_DEFAULT) {
                         if (AndroidUtilities.isTablet()) {
@@ -1244,6 +1261,28 @@ public class DialogsAdapter extends RecyclerListView.SelectionAdapter implements
 
     public void setForceUpdatingContacts(boolean forceUpdatingContacts) {
         this.forceUpdatingContacts = forceUpdatingContacts;
+    }
+
+    private static String vlalSectionLetter(String currentTitle, String previousTitle) {
+        String currentLetter = vlalFirstLetter(currentTitle);
+        if (currentLetter.isEmpty()) {
+            return null;
+        }
+        if (previousTitle != null && currentLetter.equals(vlalFirstLetter(previousTitle))) {
+            return null;
+        }
+        return currentLetter;
+    }
+
+    private static String vlalFirstLetter(String title) {
+        if (title == null) {
+            return "";
+        }
+        String trimmed = title.trim();
+        if (trimmed.isEmpty()) {
+            return "";
+        }
+        return trimmed.substring(0, 1).toUpperCase();
     }
 
     @Override

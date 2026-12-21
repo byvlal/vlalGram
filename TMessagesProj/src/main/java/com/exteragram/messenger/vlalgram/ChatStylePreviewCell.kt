@@ -31,29 +31,29 @@ class ChatStylePreviewCell(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        val padding = AndroidUtilities.dp(16f)
-        val bubbleHeight = AndroidUtilities.dp(38f)
+        val padding = AndroidUtilities.dp(16f).toFloat()
+        val bubbleHeight = AndroidUtilities.dp(38f).toFloat()
         val inWidth = width * 0.58f
         val outWidth = width * 0.48f
-        val radius = AndroidUtilities.dp(14f)
+        val radius = AndroidUtilities.dp(14f).toFloat()
 
         if (maskHeader) {
-            paint.color = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, null) and 0x22FFFFFF
-            rect.set(padding.toFloat(), padding.toFloat(), (width - padding).toFloat(), (padding + AndroidUtilities.dp(22f)).toFloat())
+            paint.color = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, null) and 0x22FFFFFF.toInt()
+            rect.set(padding, padding, width - padding, padding + AndroidUtilities.dp(22f))
             canvas.drawRoundRect(rect, radius, radius, paint)
         }
 
         paint.color = Theme.getColor(Theme.key_chat_inBubble)
-        rect.set(padding.toFloat(), AndroidUtilities.dp(46f), padding + inWidth, AndroidUtilities.dp(46f) + bubbleHeight)
+        rect.set(padding, AndroidUtilities.dp(46f).toFloat(), padding + inWidth, AndroidUtilities.dp(46f).toFloat() + bubbleHeight)
         canvas.drawRoundRect(rect, radius, radius, paint)
 
         val customBubble = ChatStyleConfig.getBubbleColor(bubbleIndex)
         paint.color = if (customBubble == 0) Theme.getColor(Theme.key_chat_outBubble) else customBubble
-        rect.set(width - padding - outWidth, AndroidUtilities.dp(92f), (width - padding).toFloat(), AndroidUtilities.dp(92f) + bubbleHeight)
+        rect.set(width - padding - outWidth, AndroidUtilities.dp(92f).toFloat(), width - padding, AndroidUtilities.dp(92f).toFloat() + bubbleHeight)
         canvas.drawRoundRect(rect, radius, radius, paint)
 
         val customAccent = ChatStyleConfig.getAccentColor(accentIndex)
         paint.color = if (customAccent == 0) Theme.getColor(Theme.key_featuredStickers_addButton) else customAccent
-        canvas.drawCircle(padding + outWidth - AndroidUtilities.dp(10f), AndroidUtilities.dp(92f) + bubbleHeight / 2f, AndroidUtilities.dp(5f), paint)
+        canvas.drawCircle(padding + outWidth - AndroidUtilities.dp(10f), AndroidUtilities.dp(92f).toFloat() + bubbleHeight / 2f, AndroidUtilities.dp(5f).toFloat(), paint)
     }
 }

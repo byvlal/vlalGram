@@ -142,6 +142,21 @@ public final class ArchiveFolderStore {
         saveFolders(account, folders);
     }
 
+    /** Заменяет состав папки: выбранные чаты убираются из остальных папок. */
+    public static void setFolderChats(int account, String folderId, Set<Long> chatIds) {
+        ArrayList<Folder> folders = getFolders(account);
+        Folder target = null;
+        for (Folder f : folders) {
+            if (folderId.equals(f.id)) target = f;
+            f.chatIds.removeAll(chatIds);
+        }
+        if (target != null) {
+            target.chatIds.clear();
+            target.chatIds.addAll(chatIds);
+        }
+        saveFolders(account, folders);
+    }
+
     public static Set<Long> getFolderChats(int account, String folderId) {
         Folder f = findFolder(account, folderId);
         Set<Long> result = new HashSet<>();

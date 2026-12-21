@@ -92,7 +92,6 @@ class ChatListStylePreferencesActivity : BasePreferencesActivity() {
                 getString(R.string.VlalChatListShowPreview),
                 ChatListStyleConfig.isShowPreview(),
                 subtext = getString(R.string.VlalChatListShowPreviewInfo),
-                showDivider = false,
             )
         )
         items.add(UItem.asShadow(getString(R.string.VlalChatListInfo)))

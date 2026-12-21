@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.Settings
 import android.view.View
 import com.exteragram.messenger.preferences.BasePreferencesActivity
+import com.exteragram.messenger.vlalgram.pill.PillOverlayService
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
@@ -27,7 +29,7 @@ class PillPreferencesActivity : BasePreferencesActivity() {
 
     private fun hasOverlayPermission(): Boolean = Settings.canDrawOverlays(context)
 
-    private fun durationLabel(): String = getString(R.string.VlalPillSeconds, PillConfig.getDuration())
+    private fun durationLabel(): String = LocaleController.formatString(R.string.VlalPillSeconds, PillConfig.getDuration())
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         val allowed = hasOverlayPermission()
@@ -91,7 +93,7 @@ class PillPreferencesActivity : BasePreferencesActivity() {
             PillItem.ENABLE.ordinal + 1 -> toggleBooleanSettingAndRefresh(item) { PillConfig.setEnabled(it) }
             PillItem.PERMISSION.ordinal + 1 -> openOverlaySettings()
             PillItem.DURATION.ordinal + 1 -> {
-                val options = (2..10).map { getString(R.string.VlalPillSeconds, it) }.toTypedArray()
+                val options = (2..10).map { LocaleController.formatString(R.string.VlalPillSeconds, it) }.toTypedArray()
                 showListDialog(
                     item,
                     options,

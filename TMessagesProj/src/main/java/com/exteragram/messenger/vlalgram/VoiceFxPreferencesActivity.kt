@@ -6,6 +6,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import com.exteragram.messenger.preferences.BasePreferencesActivity
 import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.LocaleController
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.AlertDialog
@@ -54,7 +55,7 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 VoiceItem.PITCH,
                 getString(R.string.VlalVoicePitch),
-                value = getString(R.string.VlalVoiceValueInt, VoiceFxConfig.getPitch()),
+                value = LocaleController.formatString(R.string.VlalVoiceValueInt, VoiceFxConfig.getPitch()),
                 subtext = getString(R.string.VlalVoicePitchInfo),
             )
         )
@@ -62,7 +63,7 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 VoiceItem.FORMANT,
                 getString(R.string.VlalVoiceFormant),
-                value = getString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getFormant()),
+                value = LocaleController.formatString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getFormant()),
                 subtext = getString(R.string.VlalVoiceFormantInfo),
             )
         )
@@ -70,7 +71,7 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 VoiceItem.ECHO_MIX,
                 getString(R.string.VlalVoiceEchoMix),
-                value = getString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getEchoMix()),
+                value = LocaleController.formatString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getEchoMix()),
                 subtext = getString(R.string.VlalVoiceEchoMixInfo),
             )
         )
@@ -78,7 +79,7 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 VoiceItem.ECHO_DELAY,
                 getString(R.string.VlalVoiceEchoDelay),
-                value = getString(R.string.VlalVoiceValueMs, VoiceFxConfig.getEchoDelay()),
+                value = LocaleController.formatString(R.string.VlalVoiceValueMs, VoiceFxConfig.getEchoDelay()),
                 subtext = getString(R.string.VlalVoiceEchoDelayInfo),
             )
         )
@@ -86,7 +87,7 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
             uButton(
                 VoiceItem.DISTORTION,
                 getString(R.string.VlalVoiceDistortion),
-                value = getString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getDistortion()),
+                value = LocaleController.formatString(R.string.VlalVoiceValuePercent, VoiceFxConfig.getDistortion()),
                 subtext = getString(R.string.VlalVoiceDistortionInfo),
                 showDivider = false,
             )
@@ -130,9 +131,9 @@ class VoiceFxPreferencesActivity : BasePreferencesActivity() {
     }
 
     private fun formatValue(kind: String, value: Int): String = when (kind) {
-        "percent" -> getString(R.string.VlalVoiceValuePercent, value)
-        "ms" -> getString(R.string.VlalVoiceValueMs, value)
-        else -> getString(R.string.VlalVoiceValueInt, value)
+        "percent" -> LocaleController.formatString(R.string.VlalVoiceValuePercent, value)
+        "ms" -> LocaleController.formatString(R.string.VlalVoiceValueMs, value)
+        else -> LocaleController.formatString(R.string.VlalVoiceValueInt, value)
     }
 
     private fun showSlider(

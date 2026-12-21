@@ -1065,7 +1065,6 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
         }
     }
 
-    @Override
     public void setVlalListStyle(int mode, int badgeStyle, boolean showPreview, boolean hideDividers, int accentColor) {
         if (vlalListMode != mode || vlalBadgeStyle != badgeStyle || vlalShowPreview != showPreview
                 || vlalHideDividers != hideDividers || vlalAccentColor != accentColor) {
@@ -4130,7 +4129,6 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
     private int archiveFadeGradientDrawableColor;
 
     @SuppressLint("DrawAllocation")
-    @Override
     @Override
     protected void onDraw(Canvas canvas) {
         if (vlalListMode == ChatListStyleConfig.MODE_CARDS) {

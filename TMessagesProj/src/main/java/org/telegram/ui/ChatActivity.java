@@ -47004,8 +47004,6 @@ public class ChatActivity extends BaseFragment implements
             }
         }
 
-        @Override
-
         private int vlalStyleColor(int key) {
             ChatStyleConfig.Style style = ChatStyleConfig.getStyle(dialog_id);
             if (style.isEmpty()) {
@@ -47028,6 +47026,7 @@ public class ChatActivity extends BaseFragment implements
             return 0;
         }
 
+        @Override
         public int getColor(int key) {
             int vlalColor = vlalStyleColor(key);
             if (vlalColor != 0) {
